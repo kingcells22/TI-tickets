@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel de Administración</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #010D1A;
+      margin: 0;
+      padding: 0;
+      color: #fff;
+    }
+    #particles-js { position: fixed; width: 100%; height: 100%; z-index: -1; top: 0; left: 0; }
+    header { background-color: #007bff; color: white; padding: 20px; text-align: center; position: relative; }
+    header h1 { margin: 0; font-size: 28px; }
+    .logout-btn {
+      position: absolute; top: 20px; right: 20px;
+      background-color: #dc3545; color: white;
+      border: none; padding: 10px 16px; border-radius: 5px; cursor: pointer;
+    }
+    .container { padding: 30px; }
+    table {
+      width: 100%; border-collapse: collapse;
+      background-color: #0A1F33; color: #fff;
+    }
+    th, td { padding: 12px; border: 1px solid #333; text-align: center; }
+    th { background-color: #007bff; }
+    tr:nth-child(even) { background-color: #0F2A45; }
+    .btn { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; margin: 2px; }
+    .resolve-btn { background-color: #28a745; color: white; }
+    .chat-btn { background-color: #ffc107; color: #000; }
+    .chat-window {
+      position: fixed; background: #0A1F33; border: 1px solid #007bff;
+      border-radius: 10px; width: 300px; z-index: 99999;
+      display: flex; flex-direction: column;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .chat-header {
+      background: #007bff; color: #fff; padding: 8px;
+      border-radius: 10px 10px 0 0; font-size: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: grab;
+    }
+    .chat-messages { height: 180px; overflow-y: auto; padding: 8px; }
+    .chat-input { display: flex; padding: 8px; }
+    .chat-input input { flex: 1; padding: 5px; margin-right: 5px; }
+    .chat-input button { padding: 5px 8px; }
+
+    @keyframes fadeInBorder {
+      0% { border-color: #007bff; box-shadow: 0 0 10px rgba(0, 123, 255, 0.4); }
+      50% { border-color: #ffc107; box-shadow: 0 0 20px rgba(255, 193, 7, 0.8); }
+      100% { border-color: #007bff; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+    }
+    .chat-window.new-message-highlight {
+      animation: fadeInBorder 1.5s ease-out;
+    }
+
+    /* Estilos para la paginación */
+    .pagination-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 20px;
+        color: white;
+    }
+    .pagination-controls button {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        margin: 0 5px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .pagination-controls button:hover:not(:disabled) {
+        background-color: #0056b3;
+    }
+    .pagination-controls button:disabled {
+        background-color: #555;
+        cursor: not-allowed;
+    }
+    .pagination-controls select {
+        padding: 6px;
+        margin: 0 5px;
+        border-radius: 5px;
+        background-color: #0F2A45;
+        color: white;
+        border: 1px solid #333;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="particles-js"></div>
+<header>
+  <h1>💻 Panel de Administración</h1>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+  <table id="ticketsTable">
+    <thead>
+      <tr>
+        <th>ID</th><th>Fecha</th><th>Nombre</th><th>Centro</th>
+        <th>Falla</th><th>Status</th><th>Atendido Por</th><th>Resolución</th><th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="pagination-controls">
+    <button id="prevPageBtn" onclick="changePage(currentPage - 1)">Anterior</button>
+    <span>Página <span id="currentPageSpan">1</span> de <span id="totalPagesSpan">1</span></span>
+    <select id="pageSelect" onchange="goToPage(this.value)"></select>
+    <button id="nextPageBtn" onclick="changePage(currentPage + 1)">Siguiente</button>
+  </div>
+</div>
+
+<div id="resolverModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#0A1F33; padding:20px; border-radius:10px; width:300px; text-align:center;">
+    <h2>Resolver Ticket</h2>
+    <input type="text" id="modalAtendidoPor" placeholder="Tu nombre" style="padding:8px;width:90%;margin-bottom:10px;">
+    <select id="modalStatus" style="padding:8px;width:95%;margin-bottom:10px;">
+      <option value="Por Atender">Por Atender</option>
+      <option value="En espera">En espera</option>
+      <option value="Resuelto">Resuelto</option>
+    </select>
+    <button onclick="confirmarResolucion()" class="btn resolve-btn">Confirmar</button>
+    <button onclick="cerrarModal()" class="btn" style="background:#dc3545; color:white;">Cancelar</button>
+  </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script src="js/particles-config.js"></script>
+
+<script>
+const socket = io("http://172.31.25.2:3000");
+let ticketEnResolucion = null;
+let chatVentanas = {};
+let allTicketsData = []; // Ahora solo contendrá los tickets de la página actual
+let currentPage = 1; // Página actual
+const ticketsPerPage = 15; // Cantidad de tickets por página
+let totalPages = 1; // Total de páginas disponibles
+
+function logout() {
+  localStorage.removeItem('token');
+  window.location.href = 'login.html';
+}
+
+async function cargarTickets() {
+  const token = localStorage.getItem('token');
+  // Modificar la URL para incluir parámetros de paginación
+  const res = await fetch(`http://172.31.25.2:3000/api/tickets/list?page=${currentPage}&limit=${ticketsPerPage}`, {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+  const data = await res.json();
+  
+  // EL PUNTO CLAVE: 'data' ahora es un objeto que contiene la propiedad 'tickets'
+  allTicketsData = data.tickets; // Almacenar solo los tickets de la página actual
+  totalPages = data.totalPages; // Actualizar el total de páginas
+
+  const tbody = document.querySelector('#ticketsTable tbody');
+  tbody.innerHTML = '';
+  allTicketsData.forEach(ticket => { // 'forEach' se aplica correctamente a 'data.tickets'
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${ticket.id_ticket}</td>
+      <td>${new Date(ticket.fecha_creacion).toLocaleString()}</td>
+      <td>${ticket.nombre}</td>
+      <td>${ticket.centro}</td>
+      <td>${ticket.falla}</td>
+      <td>${ticket.status}</td>
+      <td>${ticket.atendido_por || '-'}</td>
+      <td>${ticket.fecha_resolucion ? new Date(ticket.fecha_resolucion).toLocaleString() : '-'}</td>
+      <td>
+        <button class="btn resolve-btn" onclick="abrirModal(${ticket.id_ticket})">Resolver</button>
+        <button class="btn chat-btn" onclick="abrirChat(${ticket.id_ticket}, '${ticket.nombre}')">Chat</button>
+      </td>`;
+    tbody.appendChild(row);
+
+    // Unir al administrador a la sala de cada ticket al cargar la tabla.
+    // Esto es crucial para que reciba mensajes de tickets en la página actual.
+    socket.emit('unirse_ticket', ticket.id_ticket);
+    console.log(`Admin unido a sala ticket_${ticket.id_ticket} al cargar tabla.`);
+  });
+
+  // Actualizar los controles de paginación
+  updatePaginationControls();
+}
+
+// Función para actualizar los elementos de paginación
+function updatePaginationControls() {
+    document.getElementById('currentPageSpan').innerText = currentPage;
+    document.getElementById('totalPagesSpan').innerText = totalPages;
+
+    const prevBtn = document.getElementById('prevPageBtn');
+    const nextBtn = document.getElementById('nextPageBtn');
+    const pageSelect = document.getElementById('pageSelect');
+
+    prevBtn.disabled = (currentPage === 1);
+    nextBtn.disabled = (currentPage === totalPages);
+
+    // Rellenar el dropdown de selección de página
+    pageSelect.innerHTML = '';
+    for (let i = 1; i <= totalPages; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.innerText = i;
+        if (i === currentPage) {
+            option.selected = true;
+        }
+        pageSelect.appendChild(option);
+    }
+}
+
+// Función para cambiar de página (anterior/siguiente)
+window.changePage = function(newPage) {
+    if (newPage >= 1 && newPage <= totalPages) {
+        currentPage = newPage;
+        cargarTickets(); // Recargar tickets para la nueva página
+    }
+}
+
+// Función para ir a una página específica desde el dropdown
+window.goToPage = function(page) {
+    currentPage = parseInt(page);
+    cargarTickets(); // Recargar tickets para la página seleccionada
+}
+
+window.abrirModal = function(id) {
+  ticketEnResolucion = id;
+  document.getElementById('modalAtendidoPor').value = ''; // Limpiar campo
+  document.getElementById('modalStatus').value = 'Por Atender'; // Resetear a default
+  document.getElementById('resolverModal').style.display = 'flex';
+};
+
+window.cerrarModal = function() {
+  document.getElementById('resolverModal').style.display = 'none';
+};
+
+window.confirmarResolucion = async function() {
+  const atendidoPor = document.getElementById('modalAtendidoPor').value;
+  const status = document.getElementById('modalStatus').value;
+  const token = localStorage.getItem('token');
+  await fetch(`http://172.31.25.2:3000/api/admin/resolve/${ticketEnResolucion}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({ atendido_por: atendidoPor, status })
+  });
+  cerrarModal();
+  cargarTickets(); // Recargar tickets para reflejar la resolución
+};
+
+// SOCKET.IO
+socket.on("nuevo_ticket", () => {
+  // Al recibir un nuevo ticket, lo agregamos a la página 1 si estamos en ella
+  console.log('Nuevo ticket recibido. Recargando tickets en la página actual.');
+  if (currentPage === 1) { // Si estamos en la primera página, recargar para mostrar el nuevo ticket
+    cargarTickets();
+  } else {
+    // Si no estamos en la primera página, podríamos solo actualizar el contador de tickets
+    // o forzar la recarga de la primera página. Por simplicidad, volvemos a la primera.
+    currentPage = 1;
+    cargarTickets();
+  }
+});
+
+socket.on("mensaje_chat", async (data) => {
+  console.log("Mensaje de chat recibido en el panel (socket.on):", data);
+
+  // Si el remitente es "Admin", ignoramos el mensaje ya que ya lo mostramos localmente.
+  if (data.remitente === "Admin") {
+      console.log(`Mensaje de admin propio recibido para ticket ${data.ticket}, ignorando para evitar duplicación.`);
+      return;
+  }
+
+  // Lógica para mensajes de USUARIOS (remitente NO es "Admin")
+  // Si el chat para este ticket NO está abierto, ábrelo automáticamente
+  if (!chatVentanas[data.ticket]) {
+    console.log(`Chat para ticket ${data.ticket} no abierto, abriendo automáticamente (mensaje de usuario)...`);
+    let nombreUsuarioParaChat = data.remitente;
+
+    // Buscar el nombre completo del usuario del ticket si el remitente no es suficiente.
+    // allTicketsData ahora solo contiene los tickets de la página actual.
+    // Para una solución más robusta aquí, idealmente podrías hacer una llamada API
+    // para obtener el nombre del usuario si el ticket no está en la página actual.
+    // Por simplicidad, si no está en la página actual, usaremos el remitente del mensaje.
+    const relevantTicket = allTicketsData.find(t => t.id_ticket === data.ticket);
+    if (relevantTicket) {
+        nombreUsuarioParaChat = relevantTicket.nombre;
+    } else {
+        console.warn(`No se encontró el ticket ${data.ticket} en los tickets de la página actual. Usando remitente para el nombre del usuario.`);
+    }
+
+    abrirChat(data.ticket, nombreUsuarioParaChat);
+    if (chatVentanas[data.ticket]) {
+        chatVentanas[data.ticket].classList.add('new-message-highlight');
+        setTimeout(() => {
+            chatVentanas[data.ticket].classList.remove('new-message-highlight');
+        }, 1500);
+    }
+  } else {
+    console.log(`Chat para ticket ${data.ticket} ya está abierto, mostrando mensaje.`);
+    chatVentanas[data.ticket].style.display = 'flex';
+    document.body.appendChild(chatVentanas[data.ticket]);
+  }
+  
+  mostrarMensajeChat(data.ticket, `${data.remitente}: ${data.mensaje}`);
+});
+
+function abrirChat(ticketId, nombreUsuario) {
+  console.log(`Intentando abrir chat para Ticket ID: ${ticketId}, Nombre: ${nombreUsuario}`);
+  if (chatVentanas[ticketId]) {
+    chatVentanas[ticketId].style.display = 'flex';
+    document.body.appendChild(chatVentanas[ticketId]);
+    return;
+  }
+  
+  console.log(`Creando nueva ventana de chat para ticket ${ticketId}.`);
+  const div = document.createElement('div');
+  div.className = 'chat-window';
+  const currentOpenChats = Object.keys(chatVentanas).filter(id => chatVentanas[id] && chatVentanas[id].style.display !== 'none').length;
+  div.style.bottom = `${30 + (currentOpenChats * 240)}px`;
+  div.style.right = '20px';
+  div.innerHTML = `
+    <div class="chat-header">💬 ${nombreUsuario} | Ticket ${ticketId}
+      <button onclick="cerrarChatAdmin(${ticketId})" style="background:none;border:none;color:white;cursor:pointer;">✖️</button>
+    </div>
+    <div id="chatMessages_${ticketId}" class="chat-messages"></div>
+    <div class="chat-input">
+      <input type="text" id="chatInput_${ticketId}" placeholder="Mensaje...">
+      <button onclick="enviarMensaje(${ticketId})">Enviar</button>
+    </div>`;
+  document.body.appendChild(div);
+  chatVentanas[ticketId] = div;
+  div.style.display = 'flex';
+}
+
+function cerrarChatAdmin(ticketId) {
+  console.log(`Cerrando chat para ticket ${ticketId}.`);
+  if (chatVentanas[ticketId]) {
+    document.body.removeChild(chatVentanas[ticketId]);
+    delete chatVentanas[ticketId];
+  }
+}
+
+function mostrarMensajeChat(ticketId, mensaje) {
+  console.log(`Intentando mostrar mensaje en chat ${ticketId}: "${mensaje}"`);
+  if (!chatVentanas[ticketId]) {
+    console.warn(`Intento de mostrar mensaje para ticket ${ticketId} pero la ventana de chat no existe.`);
+    return;
+  }
+  const msgDiv = document.getElementById(`chatMessages_${ticketId}`);
+  if (msgDiv) {
+      const msg = document.createElement('div');
+      msg.innerText = mensaje;
+      msgDiv.appendChild(msg);
+      msgDiv.scrollTop = msgDiv.scrollHeight;
+      console.log(`Mensaje "${mensaje}" añadido al chat ${ticketId}.`);
+  } else {
+      console.error(`Contenedor de mensajes no encontrado para ticket ${ticketId}.`);
+  }
+}
+
+function enviarMensaje(ticketId) {
+  const input = document.getElementById(`chatInput_${ticketId}`);
+  const mensaje = input.value.trim();
+  if (!mensaje) return;
+  
+  console.log(`Admin enviando mensaje para ticket ${ticketId}: "${mensaje}"`);
+  socket.emit("mensaje_chat", { ticket: ticketId, remitente: "Admin", mensaje });
+  mostrarMensajeChat(ticketId, `Tú: ${mensaje}`);
+  input.value = '';
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  cargarTickets();
+});
+
+</script>
+</body>
+</html>

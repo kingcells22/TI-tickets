@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>TI Tickets - Inicio</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #010D1A;
+      margin: 0;
+      padding: 0;
+      color: #fff;
+    }
+
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      top: 0;
+      left: 0;
+    }
+
+    .container {
+      text-align: center;
+      padding: 100px 30px;
+    }
+
+    h1 {
+      font-size: 36px;
+      margin-bottom: 40px;
+      color: #1e90ff;
+    }
+
+    .card {
+      background-color: #0A1F33;
+      padding: 40px 20px;
+      border-radius: 15px;
+      display: inline-block;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    }
+
+    .card h2 {
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 24px;
+      margin: 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 18px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-usuario {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .btn-admin {
+      background-color: #ff5722;
+      color: white;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+    }
+  </style>
+
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div class="container">
+  <h1>🖥️ Sistema de Tickets TI 🖥️</h1>
+
+  <div class="card">
+    <h2>¿Quién está ingresando?</h2>
+
+    <button onclick="irUsuario()" class="btn btn-usuario">👨‍💻 Usuario</button>
+    <button onclick="irAdmin()" class="btn btn-admin">🔒 Administrador</button>
+  </div>
+</div>
+
+<script>
+  function irUsuario() {
+    window.location.href = "usuario.html";
+  }
+
+  function irAdmin() {
+    window.location.href = "admin.html";
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script src="js/particles-config.js"></script>
+
+</body>
+</html>

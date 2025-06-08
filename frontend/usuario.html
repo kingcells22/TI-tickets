@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Crear Ticket | TI Tickets</title>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #010D1A; margin: 0; padding: 0; color: #fff; }
+    #particles-js { position: fixed; width: 100%; height: 100%; z-index: -1; top: 0; left: 0; }
+    .container { padding: 30px; text-align: center; position: relative; z-index: 1; }
+    .card { background-color: #0A1F33; padding: 30px; border-radius: 10px; display: inline-block; }
+    input, textarea { display: block; width: 300px; margin: 10px auto; padding: 10px; border-radius: 5px;
+      border: 1px solid #333; background-color: #0F2A45; color: #fff; }
+    .btn { background-color: #007bff; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; margin: 10px 5px; }
+    .btn:hover { background-color: #0056b3; }
+    #mensaje { margin-top: 15px; font-weight: bold; white-space: pre-line; }
+    .chat-box { position: fixed; bottom: 20px; right: 20px; background: #0A1F33; padding: 10px; border-radius: 8px; width: 300px; box-shadow: 0 0 10px #000; display: none; }
+    .chat-messages { height: 200px; overflow-y: auto; border: 1px solid #333; padding: 5px; margin-bottom: 10px; background: #0F2A45; }
+    .chat-input { width: 100%; padding: 6px; }
+  </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+<div class="container">
+  <h1>👤 Crear Ticket de Soporte</h1>
+  <div class="card">
+    <input type="text" id="nombre" placeholder="Nombre">
+    <input type="text" id="centro" placeholder="Centro de trabajo">
+    <textarea id="falla" placeholder="Describe la falla..." rows="5"></textarea>
+    <button onclick="crearTicket()" class="btn">Crear Ticket</button>
+    <button id="chatBtn" class="btn" style="display:none;" onclick="abrirChat()">Abrir Chat con Soporte</button>
+    <p id="mensaje"></p>
+  </div>
+</div>
+
+<div class="chat-box" id="chatBox">
+  <h4>💬 Chat Soporte</h4>
+  <div class="chat-messages" id="chatMessages"></div>
+  <input type="text" id="chatInput" class="chat-input" placeholder="Mensaje..." onkeydown="if(event.key==='Enter')enviarMensaje()">
+  <button onclick="enviarMensaje()" class="btn">Enviar</button>
+  <button onclick="cerrarChat()" class="btn" style="background:#dc3545;">Cerrar</button>
+</div>
+
+<script src="js/particles-config.js"></script>
+<script src="config.js"></script>
+<script>
+  const socket = io("http://172.31.25.2:3000");
+  let ticketCreado = null;
+  let usuarioNombre = '';
+
+  function crearTicket() {
+    const nombre = document.getElementById("nombre").value.trim();
+    const centro = document.getElementById("centro").value.trim();
+    const falla = document.getElementById("falla").value.trim();
+    const mensaje = document.getElementById("mensaje");
+
+    if (!nombre || !centro || !falla) {
+      mensaje.innerText = "⚠️ Por favor, completa todos los campos.";
+      return;
+    }
+
+    fetch(`${API_URL_TICKETS}/create`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre, centro, falla })
+    })
+    .then(res => res.json())
+    .then(data => {
+      ticketCreado = data.id_ticket;
+      usuarioNombre = nombre; // Asegurarse de que el nombre del usuario se guarda
+      mensaje.innerHTML = `✅ Ticket creado:\n📄 ID: ${data.id_ticket}\n🕒 ${new Date(data.fecha_creacion).toLocaleString()}\n📌 Status: ${data.status}`;
+      document.getElementById("chatBtn").style.display = 'inline-block';
+      socket.emit("nuevo_ticket", data); // Informar al admin de un nuevo ticket
+
+      // *** CORRECCIÓN: Unir al usuario a la sala del ticket inmediatamente después de la creación ***
+      socket.emit('unirse_ticket', ticketCreado);
+      console.log(`Usuario ${usuarioNombre} unido a ticket_${ticketCreado}`);
+    })
+    .catch(err => {
+      console.error("Error al crear el ticket:", err);
+      mensaje.innerText = "❌ Error al crear el ticket.";
+    });
+  }
+
+  function abrirChat() {
+    document.getElementById("chatBox").style.display = 'block';
+    // La unión al ticket ya se hace en crearTicket(), no es necesario aquí.
+  }
+
+  function cerrarChat() {
+    document.getElementById("chatBox").style.display = 'none';
+  }
+
+  function enviarMensaje() {
+    const input = document.getElementById("chatInput");
+    const msg = input.value.trim();
+    if (msg === '') return;
+
+    // Asegurarse de que el remitente es el nombre del usuario
+    socket.emit("mensaje_chat", {
+      ticket: ticketCreado,
+      remitente: usuarioNombre,
+      mensaje: msg
+    });
+    agregarMensaje(`🧑 Tú: ${msg}`); // Mostrar "Tú" en lugar del nombre propio en el chat del usuario
+    input.value = '';
+  }
+
+  socket.on("mensaje_chat", (data) => {
+    console.log("Mensaje de chat recibido en el lado del usuario:", data); // Depuración
+    // *** CORRECCIÓN: Cambiar data.ticketid por data.ticket para que coincida con el servidor ***
+    // También se añadió una condición para no mostrar los mensajes enviados por el propio usuario como si fueran del admin.
+    if (data.ticket === ticketCreado && data.remitente !== usuarioNombre) {
+      agregarMensaje(`🛠️ ${data.remitente}: ${data.mensaje}`);
+    }
+  });
+
+  function agregarMensaje(texto) {
+    const contenedor = document.getElementById("chatMessages");
+    const p = document.createElement("div");
+    p.innerText = texto;
+    contenedor.appendChild(p);
+    contenedor.scrollTop = contenedor.scrollHeight;
+  }
+
+  // Permite crear ticket con Enter si no hay uno creado y no se está en el input del chat
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && document.activeElement.id !== "chatInput" && ticketCreado === null) {
+      crearTicket();
+    }
+  });
+</script>
+</body>
+</html>

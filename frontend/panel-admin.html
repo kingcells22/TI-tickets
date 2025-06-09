@@ -12,13 +12,49 @@
       color: #fff;
     }
     #particles-js { position: fixed; width: 100%; height: 100%; z-index: -1; top: 0; left: 0; }
-    header { background-color: #007bff; color: white; padding: 20px; text-align: center; position: relative; }
-    header h1 { margin: 0; font-size: 28px; }
-    .logout-btn {
-      position: absolute; top: 20px; right: 20px;
-      background-color: #dc3545; color: white;
-      border: none; padding: 10px 16px; border-radius: 5px; cursor: pointer;
+    
+    /* ************ ESTILOS PARA LA CABECERA DEL ADMIN (REDIMENSIONADA) ************ */
+    .app-header {
+        background-color: #0A1F33; /* Fondo oscuro para la cabecera */
+        padding: 30px 20px; /* AUMENTADO: Más padding para una cabecera más grande */
+        text-align: center;
+        border-bottom: 1px solid #1e90ff; /* Línea inferior para separar */
+        display: flex; /* Para alinear el logo y el texto */
+        align-items: center; /* Centrar verticalmente */
+        position: relative; /* Necesario para posicionar el botón de logout */
     }
+
+    .app-header .logo {
+        max-width: 120px; /* AUMENTADO: Tamaño del logo en la cabecera */
+        height: auto;
+        margin-right: 30px; 
+        margin-left: 30px; 
+    }
+
+    .app-header h1 {
+        margin: 0;
+        font-size: 36px; /* AUMENTADO: Tamaño de fuente del título */
+        color: #1e90ff;
+        flex-grow: 1; 
+        text-align: center; 
+        margin-right: 80px; 
+    }
+
+    .logout-btn {
+        position: absolute; 
+        top: 50%;
+        right: 30px; 
+        transform: translateY(-50%); 
+        background-color: #dc3545; 
+        color: white;
+        border: none; 
+        padding: 12px 20px; 
+        border-radius: 5px; 
+        cursor: pointer;
+        z-index: 10; 
+    }
+    /* ************ FIN ESTILOS PARA LA CABECERA DEL ADMIN ************ */
+
     .container { padding: 30px; }
     table {
       width: 100%; border-collapse: collapse;
@@ -27,9 +63,35 @@
     th, td { padding: 12px; border: 1px solid #333; text-align: center; }
     th { background-color: #007bff; }
     tr:nth-child(even) { background-color: #0F2A45; }
-    .btn { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; margin: 2px; }
+    /* Estilos base para los botones */
+    .btn { 
+        border: none; 
+        padding: 6px 10px; 
+        border-radius: 4px; 
+        cursor: pointer; 
+        margin: 2px; 
+        transition: background-color 0.3s ease, opacity 0.3s ease; 
+    }
     .resolve-btn { background-color: #28a745; color: white; }
     .chat-btn { background-color: #ffc107; color: #000; }
+    
+    /* ESTILOS PARA BOTONES DESHABILITADOS */
+    .btn-disabled {
+      background-color: #6c757d !important; 
+      color: #ccc !important;
+      cursor: not-allowed !important;
+      border: 1px solid #6c757d !important;
+      opacity: 0.6; 
+    }
+    .chat-btn-disabled {
+        background-color: #adb5bd !important; 
+        border-color: #adb5bd !important;
+    }
+    .btn-disabled:hover {
+        background-color: #6c757d !important; 
+        cursor: not-allowed !important;
+    }
+
     .chat-window {
       position: fixed; background: #0A1F33; border: 1px solid #007bff;
       border-radius: 10px; width: 300px; z-index: 99999;
@@ -94,11 +156,12 @@
 <body>
 
 <div id="particles-js"></div>
-<header>
-  <h1>💻 Panel de Administración</h1>
-  <button class="logout-btn" onclick="logout()">Logout</button>
-</header>
 
+<div class="app-header">
+  <img src="images/logo.png" alt="Logo de TI Tickets" class="logo">
+  <h1>Panel de Administración</h1>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
 <div class="container">
   <table id="ticketsTable">
     <thead>
@@ -165,21 +228,35 @@ async function cargarTickets() {
   const tbody = document.querySelector('#ticketsTable tbody');
   tbody.innerHTML = '';
   allTicketsData.forEach(ticket => { 
-    const row = document.createElement('tr');
-    row.innerHTML = `
-      <td>${ticket.id_ticket}</td>
-      <td>${new Date(ticket.fecha_creacion).toLocaleString()}</td>
-      <td>${ticket.nombre}</td>
-      <td>${ticket.centro}</td>
-      <td>${ticket.falla}</td>
-      <td>${ticket.status}</td>
-      <td>${ticket.atendido_por || '-'}</td>
-      <td>${ticket.fecha_resolucion ? new Date(ticket.fecha_resolucion).toLocaleString() : '-'}</td>
-      <td>${ticket.solucion || '-'}</td> <td>
-        <button class="btn resolve-btn" onclick="abrirModal(${ticket.id_ticket})">Resolver</button>
-        <button class="btn chat-btn" onclick="abrirChat(${ticket.id_ticket}, '${ticket.nombre}')">Chat</button>
-      </td>`;
-    tbody.appendChild(row);
+    const row = tbody.insertRow(); 
+    
+    row.insertCell().textContent = ticket.id_ticket;
+    row.insertCell().textContent = new Date(ticket.fecha_creacion).toLocaleString();
+    row.insertCell().textContent = ticket.nombre;
+    row.insertCell().textContent = ticket.centro;
+    row.insertCell().textContent = ticket.falla;
+    row.insertCell().textContent = ticket.status;
+    row.insertCell().textContent = ticket.atendido_por || '-';
+    row.insertCell().textContent = ticket.fecha_resolucion ? new Date(ticket.fecha_resolucion).toLocaleString() : '-';
+    row.insertCell().textContent = ticket.solucion || '-';
+
+    const actionsCell = row.insertCell(); 
+
+    const isResolved = ticket.status === 'Resuelto';
+
+    const resolveButton = document.createElement('button');
+    resolveButton.textContent = 'Resolver';
+    resolveButton.className = `btn resolve-btn ${isResolved ? 'btn-disabled' : ''}`;
+    resolveButton.onclick = isResolved ? null : () => abrirModal(ticket.id_ticket);
+    resolveButton.disabled = isResolved;
+    actionsCell.appendChild(resolveButton);
+
+    const chatButton = document.createElement('button');
+    chatButton.textContent = 'Chat';
+    chatButton.className = `btn chat-btn ${isResolved ? 'btn-disabled chat-btn-disabled' : ''}`;
+    chatButton.onclick = isResolved ? null : () => abrirChat(ticket.id_ticket, ticket.nombre);
+    chatButton.disabled = isResolved;
+    actionsCell.appendChild(chatButton);
 
     socket.emit('unirse_ticket', ticket.id_ticket);
     console.log(`Admin unido a sala ticket_${ticket.id_ticket} al cargar tabla.`);
@@ -227,7 +304,7 @@ window.abrirModal = function(id) {
   ticketEnResolucion = id;
   document.getElementById('modalAtendidoPor').value = ''; 
   document.getElementById('modalStatus').value = 'Por Atender'; 
-  document.getElementById('modalSolucion').value = ''; // ************ CAMBIO CRÍTICO AQUÍ: Limpiar el nuevo campo ************
+  document.getElementById('modalSolucion').value = ''; 
   document.getElementById('resolverModal').style.display = 'flex';
 };
 
@@ -238,10 +315,9 @@ window.cerrarModal = function() {
 window.confirmarResolucion = async function() {
   const atendidoPor = document.getElementById('modalAtendidoPor').value;
   const status = document.getElementById('modalStatus').value;
-  const solucion = document.getElementById('modalSolucion').value; // ************ CAMBIO CRÍTICO AQUÍ: Obtener el valor del nuevo campo ************
+  const solucion = document.getElementById('modalSolucion').value; 
   const token = localStorage.getItem('token');
 
-  // Estos console.log son para depuración, déjalos por ahora
   console.log(`[Frontend Debug] Intentando resolver ticket ${ticketEnResolucion}`);
   console.log(`[Frontend Debug] Datos a enviar: { atendido_por: "${atendidoPor}", status: "${status}", solucion: "${solucion}" }`);
 
@@ -252,7 +328,7 @@ window.confirmarResolucion = async function() {
           'Content-Type': 'application/json', 
           'Authorization': 'Bearer ' + token 
       },
-      body: JSON.stringify({ atendido_por: atendidoPor, status, solucion }) // ************ CAMBIO CRÍTICO AQUÍ: Enviar la solución en el body ************
+      body: JSON.stringify({ atendido_por: atendidoPor, status, solucion })
     });
 
     if (!response.ok) {

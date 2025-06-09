@@ -18,6 +18,26 @@
     .shake {
       animation: shake 0.3s;
     }
+
+    /* ************ ESTILOS PARA EL LOGO FIJO EN LA ESQUINA ************ */
+    .fixed-logo {
+        position: fixed;
+        bottom: 20px; /* Distancia desde la parte inferior */
+        left: 20px; /* Distancia desde la izquierda */
+        z-index: 1000; /* Asegura que esté por encima de otros elementos */
+    }
+
+    .fixed-logo img {
+        width: 150px; /* Tamaño del logo. Ajusta según sea necesario */
+        height: auto;
+        opacity: 0.8; /* Ligeramente transparente */
+        transition: opacity 0.3s ease;
+    }
+
+    .fixed-logo img:hover {
+        opacity: 1; /* Opacidad completa al pasar el ratón */
+    }
+    /* ************ FIN ESTILOS PARA EL LOGO FIJO ************ */
   </style>
 </head>
 
@@ -28,12 +48,14 @@
     <h1>🔒 Iniciar sesión</h1>
     <div class="card">
       <input type="text" id="usuario" placeholder="Usuario">
-      <input type="password" id="password" placeholder="Contraseña">
-      <button onclick="loginAdmin()" class="btn btn-admin">Ingresar</button>
+      <input type="password" id="password" placeholder="Contraseña"> <button onclick="loginAdmin()" class="btn btn-admin">Ingresar</button>
       <p id="errorMsg" class="error" style="opacity:0; transition: opacity 0.4s;"></p>
     </div>
   </div>
 
+  <div class="fixed-logo">
+    <img src="images/logo.png" alt="Logo de TI Tickets">
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
   <script src="js/particles-config.js"></script>
 
@@ -41,32 +63,32 @@
     const API_URL = 'http://172.31.25.2:3000/api/admin';
 
     // 👉 Detectar Enter
-document.addEventListener('keydown', function(event) {
-  if (event.key === 'Enter') {
-    event.preventDefault();
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
 
-    // 👉 Animación al botón
-    const btn = document.querySelector('.btn-admin');
-    btn.classList.add('animate');
-    setTimeout(() => btn.classList.remove('animate'), 150);
+        // 👉 Animación al botón
+        const btn = document.querySelector('.btn-admin');
+        btn.classList.add('animate');
+        setTimeout(() => btn.classList.remove('animate'), 150);
 
-    loginAdmin();
-  }
-});
+        loginAdmin();
+      }
+    });
 
-function loginAdmin() {
-  const usuario = document.getElementById("usuario").value.trim();
-  const password = document.getElementById("password").value.trim();
-  const errorMsg = document.getElementById("errorMsg");
+    function loginAdmin() {
+      const usuario = document.getElementById("usuario").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const errorMsg = document.getElementById("errorMsg");
 
-  // 👉 Validación previa
-  if (usuario === '' || password === '') {
-    mostrarError('⚠️ Todos los campos son obligatorios.');
-    return;
-  }
+      // 👉 Validación previa
+      if (usuario === '' || password === '') {
+        mostrarError('⚠️ Todos los campos son obligatorios.');
+        return;
+      }
 
-  // Limpiar mensaje si todo bien
-  ocultarError();
+      // Limpiar mensaje si todo bien
+      ocultarError();
 
       fetch(`${API_URL}/login`, {
         method: "POST",

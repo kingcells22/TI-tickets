@@ -12,6 +12,8 @@
       margin: 0;
       padding: 0;
       color: #fff;
+      position: relative; /* Importante para que el logo fijo se posicione correctamente */
+      min-height: 100vh; /* Asegura que el body ocupe toda la altura de la ventana */
     }
 
     #particles-js {
@@ -23,9 +25,29 @@
       left: 0;
     }
 
+    /* ************ NUEVOS ESTILOS PARA EL LOGO FIJO EN LA ESQUINA ************ */
+    .fixed-logo {
+        position: fixed;
+        bottom: 20px; /* Distancia desde la parte inferior */
+        left: 20px; /* Distancia desde la izquierda */
+        z-index: 1000; /* Asegura que esté por encima de otros elementos */
+    }
+
+    .fixed-logo img {
+        width: 150px; /* Tamaño del logo. Ajusta según sea necesario */
+        height: auto;
+        opacity: 0.8; /* Ligeramente transparente */
+        transition: opacity 0.3s ease;
+    }
+
+    .fixed-logo img:hover {
+        opacity: 1; /* Opacidad completa al pasar el ratón */
+    }
+    /* ************ FIN NUEVOS ESTILOS PARA EL LOGO FIJO ************ */
+
     .container {
       text-align: center;
-      padding: 100px 30px;
+      padding: 100px 30px; /* Mantener padding original */
     }
 
     h1 {
@@ -88,13 +110,16 @@
   </div>
 </div>
 
+<div class="fixed-logo">
+  <img src="images/logo.png" alt="Logo de TI Tickets">
+</div>
 <script>
   function irUsuario() {
     window.location.href = "usuario.html";
   }
 
   function irAdmin() {
-    window.location.href = "admin.html";
+    window.location.href = "login.html"; 
   }
 </script>
 

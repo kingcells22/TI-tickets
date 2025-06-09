@@ -104,7 +104,8 @@
     <thead>
       <tr>
         <th>ID</th><th>Fecha</th><th>Nombre</th><th>Centro</th>
-        <th>Falla</th><th>Status</th><th>Atendido Por</th><th>Resolución</th><th>Acciones</th>
+        <th>Falla</th><th>Status</th><th>Atendido Por</th><th>Resolución</th>
+        <th>Solución</th> <th>Acciones</th>
       </tr>
     </thead>
     <tbody></tbody>
@@ -127,6 +128,7 @@
       <option value="En espera">En espera</option>
       <option value="Resuelto">Resuelto</option>
     </select>
+    <textarea id="modalSolucion" placeholder="Escribe la solución aquí..." rows="4" style="padding:8px;width:90%;margin-bottom:10px;"></textarea>
     <button onclick="confirmarResolucion()" class="btn resolve-btn">Confirmar</button>
     <button onclick="cerrarModal()" class="btn" style="background:#dc3545; color:white;">Cancelar</button>
   </div>
@@ -140,10 +142,10 @@
 const socket = io("http://172.31.25.2:3000");
 let ticketEnResolucion = null;
 let chatVentanas = {};
-let allTicketsData = []; // Ahora solo contendrá los tickets de la página actual
-let currentPage = 1; // Página actual
-const ticketsPerPage = 15; // Cantidad de tickets por página
-let totalPages = 1; // Total de páginas disponibles
+let allTicketsData = []; 
+let currentPage = 1; 
+const ticketsPerPage = 15; 
+let totalPages = 1; 
 
 function logout() {
   localStorage.removeItem('token');
@@ -152,19 +154,17 @@ function logout() {
 
 async function cargarTickets() {
   const token = localStorage.getItem('token');
-  // Modificar la URL para incluir parámetros de paginación
   const res = await fetch(`http://172.31.25.2:3000/api/tickets/list?page=${currentPage}&limit=${ticketsPerPage}`, {
     headers: { 'Authorization': 'Bearer ' + token }
   });
   const data = await res.json();
   
-  // EL PUNTO CLAVE: 'data' ahora es un objeto que contiene la propiedad 'tickets'
-  allTicketsData = data.tickets; // Almacenar solo los tickets de la página actual
-  totalPages = data.totalPages; // Actualizar el total de páginas
+  allTicketsData = data.tickets; 
+  totalPages = data.totalPages; 
 
   const tbody = document.querySelector('#ticketsTable tbody');
   tbody.innerHTML = '';
-  allTicketsData.forEach(ticket => { // 'forEach' se aplica correctamente a 'data.tickets'
+  allTicketsData.forEach(ticket => { 
     const row = document.createElement('tr');
     row.innerHTML = `
       <td>${ticket.id_ticket}</td>
@@ -175,23 +175,19 @@ async function cargarTickets() {
       <td>${ticket.status}</td>
       <td>${ticket.atendido_por || '-'}</td>
       <td>${ticket.fecha_resolucion ? new Date(ticket.fecha_resolucion).toLocaleString() : '-'}</td>
-      <td>
+      <td>${ticket.solucion || '-'}</td> <td>
         <button class="btn resolve-btn" onclick="abrirModal(${ticket.id_ticket})">Resolver</button>
         <button class="btn chat-btn" onclick="abrirChat(${ticket.id_ticket}, '${ticket.nombre}')">Chat</button>
       </td>`;
     tbody.appendChild(row);
 
-    // Unir al administrador a la sala de cada ticket al cargar la tabla.
-    // Esto es crucial para que reciba mensajes de tickets en la página actual.
     socket.emit('unirse_ticket', ticket.id_ticket);
     console.log(`Admin unido a sala ticket_${ticket.id_ticket} al cargar tabla.`);
   });
 
-  // Actualizar los controles de paginación
   updatePaginationControls();
 }
 
-// Función para actualizar los elementos de paginación
 function updatePaginationControls() {
     document.getElementById('currentPageSpan').innerText = currentPage;
     document.getElementById('totalPagesSpan').innerText = totalPages;
@@ -203,7 +199,6 @@ function updatePaginationControls() {
     prevBtn.disabled = (currentPage === 1);
     nextBtn.disabled = (currentPage === totalPages);
 
-    // Rellenar el dropdown de selección de página
     pageSelect.innerHTML = '';
     for (let i = 1; i <= totalPages; i++) {
         const option = document.createElement('option');
@@ -216,24 +211,23 @@ function updatePaginationControls() {
     }
 }
 
-// Función para cambiar de página (anterior/siguiente)
 window.changePage = function(newPage) {
     if (newPage >= 1 && newPage <= totalPages) {
         currentPage = newPage;
-        cargarTickets(); // Recargar tickets para la nueva página
+        cargarTickets(); 
     }
 }
 
-// Función para ir a una página específica desde el dropdown
 window.goToPage = function(page) {
     currentPage = parseInt(page);
-    cargarTickets(); // Recargar tickets para la página seleccionada
+    cargarTickets(); 
 }
 
 window.abrirModal = function(id) {
   ticketEnResolucion = id;
-  document.getElementById('modalAtendidoPor').value = ''; // Limpiar campo
-  document.getElementById('modalStatus').value = 'Por Atender'; // Resetear a default
+  document.getElementById('modalAtendidoPor').value = ''; 
+  document.getElementById('modalStatus').value = 'Por Atender'; 
+  document.getElementById('modalSolucion').value = ''; // ************ CAMBIO CRÍTICO AQUÍ: Limpiar el nuevo campo ************
   document.getElementById('resolverModal').style.display = 'flex';
 };
 
@@ -244,25 +238,48 @@ window.cerrarModal = function() {
 window.confirmarResolucion = async function() {
   const atendidoPor = document.getElementById('modalAtendidoPor').value;
   const status = document.getElementById('modalStatus').value;
+  const solucion = document.getElementById('modalSolucion').value; // ************ CAMBIO CRÍTICO AQUÍ: Obtener el valor del nuevo campo ************
   const token = localStorage.getItem('token');
-  await fetch(`http://172.31.25.2:3000/api/admin/resolve/${ticketEnResolucion}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-    body: JSON.stringify({ atendido_por: atendidoPor, status })
-  });
+
+  // Estos console.log son para depuración, déjalos por ahora
+  console.log(`[Frontend Debug] Intentando resolver ticket ${ticketEnResolucion}`);
+  console.log(`[Frontend Debug] Datos a enviar: { atendido_por: "${atendidoPor}", status: "${status}", solucion: "${solucion}" }`);
+
+  try {
+    const response = await fetch(`http://172.31.25.2:3000/api/admin/resolve/${ticketEnResolucion}`, {
+      method: 'PUT',
+      headers: { 
+          'Content-Type': 'application/json', 
+          'Authorization': 'Bearer ' + token 
+      },
+      body: JSON.stringify({ atendido_por: atendidoPor, status, solucion }) // ************ CAMBIO CRÍTICO AQUÍ: Enviar la solución en el body ************
+    });
+
+    if (!response.ok) {
+        const errorText = await response.text(); 
+        console.error(`[Frontend Error] Error en la respuesta del servidor: ${response.status} - ${errorText}`);
+        alert('Hubo un error al intentar resolver el ticket: ' + errorText);
+    } else {
+        const result = await response.json(); 
+        console.log('[Frontend Debug] Ticket resuelto con éxito:', result.message);
+        alert('Ticket resuelto correctamente.'); 
+    }
+
+  } catch (error) {
+    console.error('[Frontend Error] Error en la petición fetch:', error);
+    alert('No se pudo conectar con el servidor para resolver el ticket.');
+  }
+  
   cerrarModal();
-  cargarTickets(); // Recargar tickets para reflejar la resolución
+  cargarTickets(); 
 };
 
 // SOCKET.IO
 socket.on("nuevo_ticket", () => {
-  // Al recibir un nuevo ticket, lo agregamos a la página 1 si estamos en ella
   console.log('Nuevo ticket recibido. Recargando tickets en la página actual.');
-  if (currentPage === 1) { // Si estamos en la primera página, recargar para mostrar el nuevo ticket
+  if (currentPage === 1) { 
     cargarTickets();
   } else {
-    // Si no estamos en la primera página, podríamos solo actualizar el contador de tickets
-    // o forzar la recarga de la primera página. Por simplicidad, volvemos a la primera.
     currentPage = 1;
     cargarTickets();
   }
@@ -271,23 +288,15 @@ socket.on("nuevo_ticket", () => {
 socket.on("mensaje_chat", async (data) => {
   console.log("Mensaje de chat recibido en el panel (socket.on):", data);
 
-  // Si el remitente es "Admin", ignoramos el mensaje ya que ya lo mostramos localmente.
   if (data.remitente === "Admin") {
       console.log(`Mensaje de admin propio recibido para ticket ${data.ticket}, ignorando para evitar duplicación.`);
       return;
   }
 
-  // Lógica para mensajes de USUARIOS (remitente NO es "Admin")
-  // Si el chat para este ticket NO está abierto, ábrelo automáticamente
   if (!chatVentanas[data.ticket]) {
     console.log(`Chat para ticket ${data.ticket} no abierto, abriendo automáticamente (mensaje de usuario)...`);
     let nombreUsuarioParaChat = data.remitente;
 
-    // Buscar el nombre completo del usuario del ticket si el remitente no es suficiente.
-    // allTicketsData ahora solo contiene los tickets de la página actual.
-    // Para una solución más robusta aquí, idealmente podrías hacer una llamada API
-    // para obtener el nombre del usuario si el ticket no está en la página actual.
-    // Por simplicidad, si no está en la página actual, usaremos el remitente del mensaje.
     const relevantTicket = allTicketsData.find(t => t.id_ticket === data.ticket);
     if (relevantTicket) {
         nombreUsuarioParaChat = relevantTicket.nombre;

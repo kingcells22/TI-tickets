@@ -5,6 +5,7 @@ import ticketRoutes from './routes/tickets.js';
 import adminRoutes from './routes/admin.js';
 import { Server } from 'socket.io';
 import http from 'http';
+console.log("[DEBUG-ULTIMA-PRUEBA] Este tickets.js SÍ se está ejecutando!"); // <-- AÑADE ESTA LÍNEA
 
 dotenv.config();
 const app = express();

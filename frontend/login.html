@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="images/favicon.ico" type="image/x-icon">
   <style>
-    /* Animación shake para inputs o mensajes de error */
+    /* Animación shake para inputs o mensajes de error (se mantiene aquí por ser específica de JS/interacción) */
     @keyframes shake {
       0% { transform: translateX(0); }
       20% { transform: translateX(-5px); }
@@ -49,13 +49,14 @@
     <h1>🔒 Iniciar sesión</h1>
     <div class="card">
       <input type="text" id="usuario" placeholder="Usuario">
-      <input type="password" id="password" placeholder="Contraseña"> <button onclick="loginAdmin()" class="btn btn-admin">Ingresar</button>
+      <input type="password" id="password" placeholder="Contraseña">
+      <button onclick="loginAdmin()" class="btn btn-admin">Ingresar</button>
       <p id="errorMsg" class="error" style="opacity:0; transition: opacity 0.4s;"></p>
     </div>
   </div>
 
   <div class="fixed-logo">
-    <img src="images/logo.png" alt="Logo de TI Tickets">
+    <img src="images/Logo-Negras.png" alt="Logo de TI Tickets">
   </div>
   <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
   <script src="js/particles-config.js"></script>
@@ -119,7 +120,7 @@
     function mostrarError(mensaje) {
       const errorMsg = document.getElementById("errorMsg");
       errorMsg.innerText = mensaje;
-      errorMsg.style.color = 'red';
+      // Ahora el color se maneja desde style.css con la clase .error
       errorMsg.style.opacity = '1';
       errorMsg.classList.remove('shake');
       void errorMsg.offsetWidth;

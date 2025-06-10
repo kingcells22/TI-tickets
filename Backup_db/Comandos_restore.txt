@@ -1,0 +1,11 @@
+Si usaste pg_dump con formato custom o tar (o backup de PgAdmin):
+
+Crea una base de datos vacía en tu servidor de producción (si no existe).
+Restaura usando pg_restore:
+Bash
+
+pg_restore -U tu_usuario_bd -d tu_nombre_bd_prod -v C:\ruta\a\tu\backup\nombre_backup.backup
+
+Reemplaza tu_usuario => por el de postgres (ejemplo)
+Reemplaza tu_nombre_bd_prod => por el nombre de tu base de datos
+Y ajusta tus rutas.

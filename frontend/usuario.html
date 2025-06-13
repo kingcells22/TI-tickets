@@ -59,6 +59,9 @@
 <div id="particles-js"></div>
 <div class="container">
   <h1>👤 Crear Ticket de Soporte 👤</h1>
+  <div class="dolar-info" style="margin-top: 20px; font-size: 1.2em; color: #007bff; font-weight: bold;">
+    Tasa BCV del Dólar: <span id="dolarBCVValue" style="color: #333333;">Cargando...</span>
+  </div>
   <div class="card">
     <input type="text" id="nombre" placeholder="Nombre">
     <input type="text" id="centro" placeholder="Centro de trabajo">
@@ -86,6 +89,26 @@
   const socket = io("http://172.31.25.2:3000");
   let ticketCreado = null;
   let usuarioNombre = '';
+
+  // INICIO: FUNCIÓN CORREGIDA PARA DÓLAR BCV
+  async function getDolarBCV() {
+    const dolarValueSpan = document.getElementById('dolarBCVValue');
+    try {
+      // AQUÍ ESTÁ LA CORRECCIÓN: Quitamos '/tickets' para que la ruta sea '/api/dolar-bcv'
+      const response = await fetch(`${API_BASE_URL}/dolar-bcv`); 
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      console.log("Frontend: Esto es lo que se recibió del backend:", data);
+      const formattedDolar = data.dolarBCV.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      dolarValueSpan.innerText = `Bs. ${formattedDolar}`;
+    } catch (error) {
+      console.error("Error al cargar la tasa del dólar:", error);
+      dolarValueSpan.innerText = "Error al cargar";
+    }
+  }
+  // FIN: FUNCIÓN CORREGIDA PARA DÓLAR BCV
 
   function crearTicket() {
     const nombre = document.getElementById("nombre").value.trim();
@@ -167,6 +190,12 @@
       crearTicket();
     }
   });
+
+  // Llama a la función para obtener el dólar al cargar la página
+  document.addEventListener("DOMContentLoaded", () => {
+  getDolarBCV();
+});
+
 </script>
 </body>
 </html>

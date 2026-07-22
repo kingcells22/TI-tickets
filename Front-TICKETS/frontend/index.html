@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>TI Tickets - Inicio</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      /* ¡FONDO AZUL OSCURO PARA LAS PARTÍCULAS! */
+      background-color: #010D1A !important; 
+      margin: 0;
+      padding: 0;
+      color: #fff;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    #particles-js { position: fixed; width: 100%; height: 100%; z-index: -1; top: 0; left: 0; }
+    .fixed-logo { position: fixed; bottom: 20px; left: 20px; z-index: 1000; }
+    .fixed-logo img { width: 150px; height: auto; opacity: 0.8; transition: opacity 0.3s ease; }
+    .fixed-logo img:hover { opacity: 1; }
+    .container { text-align: center; padding: 100px 30px; }
+    
+    h1 { font-size: 36px; margin-bottom: 40px; color: #1e90ff; }
+
+    /* ¡EL CAJÓN CON EFECTO VIDRIO TRANSPARENTE! */
+    .card {
+      background-color: rgba(1, 13, 26, 0.6); /* Fondo transparente oscuro */
+      padding: 40px 30px;
+      border-radius: 15px;
+      display: inline-block;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5); /* Sombra profunda */
+      border: 1px solid rgba(30, 144, 255, 0.3); /* Borde azul muy sutil */
+    }
+
+    /* Título en blanco para resaltar sobre el fondo transparente */
+    .card h2 { 
+      margin-bottom: 25px; 
+      color: #ffffff; 
+      font-weight: normal;
+      letter-spacing: 1px;
+    }
+
+    /* Botones Estandarizados y Elegantes */
+    .btn { 
+      display: inline-block; 
+      padding: 14px 24px; 
+      margin: 10px; 
+      border-radius: 8px; 
+      text-decoration: none; 
+      font-size: 18px; 
+      cursor: pointer; 
+      border: none; 
+      font-weight: bold;
+      transition: all 0.3s ease; /* Transición suave al pasar el mouse */
+    }
+
+    .btn-usuario { 
+      background-color: #0d6efd; /* Azul Rey */
+      color: white; 
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
+    }
+    
+    .btn-tecnico { 
+      background-color: #495057; /* Gris Grafito / Plomo corporativo */
+      color: white; 
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
+    }
+    
+    .btn-admin { 
+      background-color: #1a1d20; /* Oscuro casi negro */
+      color: white; 
+      border: 1px solid #dc3545; /* Borde rojo de seguridad */
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2); 
+    }
+
+    /* Efecto hover al pasar el ratón sobre los botones */
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+  </style>
+
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div class="container">
+  <h1 style="white-space: nowrap;">&#128187; Sistema de Tickets OTIC &#128187;</h1>
+
+  <div class="card">
+    <h2>QUIEN ESTA INGRESANDO?</h2>
+
+    <button onclick="irUsuario()" class="btn btn-usuario">&#128104;&#8205;&#128187; Usuario</button>
+    <button onclick="irTecnico()" class="btn btn-tecnico">&#128736; Tecnico</button>
+    <button onclick="irAdmin()" class="btn btn-admin">&#128274; Administrador</button>
+  </div>
+</div>
+
+<div class="fixed-logo">
+  <img src="images/Logo.png" alt="Logo de TI Tickets">
+</div>
+
+<script>
+  function irUsuario() { window.location.href = "usuario.html"; }
+  function irTecnico() { window.location.href = "login.html"; }
+  function irAdmin() { window.location.href = "login.html"; }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script src="js/particles-config.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Crear Ticket | TI Tickets</title>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #010D1A !important; 
+      margin: 0;
+      padding: 0;
+      color: #fff;
+      position: relative;
+      min-height: 100vh;
+    }
+    #particles-js { 
+      position: fixed; 
+      width: 100%; 
+      height: 100%; 
+      z-index: -1; 
+      top: 0; 
+      left: 0; 
+      background-color: #010D1A !important; 
+    }
+    .container { padding: 30px; text-align: center; position: relative; z-index: 1; }
+    
+    .card { 
+      background-color: rgba(1, 13, 26, 0.6); 
+      padding: 30px; 
+      border-radius: 15px; 
+      display: inline-block; 
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5); 
+      border: 1px solid rgba(30, 144, 255, 0.3); 
+    }
+    
+    input, textarea { 
+      display: block; 
+      width: 300px; 
+      margin: 10px auto; 
+      padding: 12px; 
+      border-radius: 5px;
+      border: 1px solid #1e90ff; 
+      background-color: #ffffff; 
+      color: #000; 
+    }
+    .btn { background-color: #007bff; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; margin: 10px 5px; font-weight: bold; }
+    .btn:hover { background-color: #0056b3; }
+    
+    #mensaje { margin-top: 15px; white-space: pre-line; }
+    
+    .chat-box { position: fixed; bottom: 20px; right: 20px; background: #0A1F33; padding: 10px; border-radius: 8px; width: 300px; box-shadow: 0 0 10px #000; display: none; }
+    .chat-messages { height: 200px; overflow-y: auto; border: 1px solid #333; padding: 5px; margin-bottom: 10px; background: #0F2A45; text-align: left; }
+    .chat-input { width: 100%; padding: 6px; box-sizing: border-box;}
+    
+    h1 { color: #1e90ff; }
+    
+    .fixed-logo {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        z-index: 1000;
+    }
+    .fixed-logo img {
+        width: 150px;
+        height: auto;
+        opacity: 0.8;
+        transition: opacity 0.3s ease;
+    }
+    .fixed-logo img:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+<div class="container">
+  <h1>&#128104;&#8205;&#128187; Crear Ticket de Soporte &#128104;&#8205;&#128187;</h1>
+  <div class="card">
+    <input type="text" id="nombre" placeholder="Nombre">
+    <input type="text" id="centro" placeholder="Centro de trabajo">
+    <textarea id="falla" placeholder="Describe la falla..." rows="5"></textarea>
+    <button onclick="crearTicket()" class="btn">Crear Ticket</button>
+    <button id="chatBtn" class="btn" style="display:none;" onclick="abrirChat()">Abrir Chat con Soporte</button>
+    <div id="mensaje"></div>
+  </div>
+</div>
+
+<div class="fixed-logo">
+  <img src="images/Logo.png" alt="Logo de TI Tickets">
+</div>
+
+<div class="chat-box" id="chatBox">
+  <h4 style="margin-top: 0; color: #1e90ff;">&#128172; Chat Soporte</h4>
+  <div class="chat-messages" id="chatMessages"></div>
+  <input type="text" id="chatInput" class="chat-input" placeholder="Mensaje..." onkeydown="if(event.key==='Enter')enviarMensaje()">
+  <button onclick="enviarMensaje()" class="btn" style="width: 45%;">Enviar</button>
+  <button onclick="cerrarChat()" class="btn" style="background:#dc3545; width: 45%;">Cerrar</button>
+</div>
+
+<script src="js/particles-config.js"></script>
+<script src="config.js"></script>
+<script>
+  const socketUrl = API_BASE_URL.replace('/api', '');
+  const socket = io(socketUrl);
+  
+  let ticketCreado = null;
+  let usuarioNombre = '';
+
+  function crearTicket() {
+    const inputNombre = document.getElementById("nombre");
+    const inputCentro = document.getElementById("centro");
+    const inputFalla = document.getElementById("falla");
+    const mensaje = document.getElementById("mensaje");
+
+    const nombre = inputNombre.value.trim();
+    const centro = inputCentro.value.trim();
+    const falla = inputFalla.value.trim();
+
+    if (!nombre || !centro || !falla) {
+      mensaje.style.color = "#ff4d4d";
+      mensaje.innerText = "Por favor, completa todos los campos.";
+      return;
+    }
+
+    fetch(`${API_URL_TICKETS}/create`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre, centro, falla })
+    })
+    .then(res => res.json())
+    .then(data => {
+      ticketCreado = data.id_ticket;
+      usuarioNombre = nombre; 
+      
+      mensaje.style.textAlign = 'center';
+      mensaje.style.marginTop = '20px';
+      mensaje.style.fontWeight = 'bold';
+      mensaje.style.fontSize = '16px';
+      mensaje.innerHTML = `
+          <div style="color: #28a745; margin-bottom: 5px;">&#9989; &iexcl;Ticket creado exitosamente!</div>
+          <div style="color: #1e90ff;">&#127380; ID del Ticket: ${data.id_ticket}</div>
+          <div style="color: #cccccc;">&#128197; Fecha: ${new Date(data.fecha_creacion).toLocaleString()}</div>
+          <div style="color: #ffc107;">&#128202; Status: ${data.status || 'Por Atender'}</div>
+      `;
+      
+      document.getElementById("chatBtn").style.display = 'inline-block';
+      
+      socket.emit("nuevo_ticket", data);
+      socket.emit('unirse_ticket', ticketCreado);
+
+      inputNombre.value = '';
+      inputCentro.value = '';
+      inputFalla.value = '';
+    })
+    .catch(err => {
+      console.error("Error al crear el ticket:", err);
+      mensaje.style.color = "#ff4d4d";
+      mensaje.innerText = "Error al crear el ticket.";
+    });
+  }
+
+  function abrirChat() {
+    document.getElementById("chatBox").style.display = 'block';
+  }
+
+  function cerrarChat() {
+    document.getElementById("chatBox").style.display = 'none';
+  }
+
+  function enviarMensaje() {
+    const input = document.getElementById("chatInput");
+    const msg = input.value.trim();
+    if (!msg) return;
+    
+    socket.emit("mensaje_chat", {
+      ticket: ticketCreado,
+      remitente: usuarioNombre,
+      mensaje: msg
+    });
+    
+    agregarMensaje(`<span style="color:#1e90ff;">&#128100; T&uacute;:</span> <span style="color:#fff;">${msg}</span>`);
+    input.value = '';
+  }
+
+  socket.on("mensaje_chat", (data) => {
+    // MAGIA APLICADA: Comparamos ambos como String para evitar que se ignoren mutuamente
+    if (String(data.ticket) === String(ticketCreado) && data.remitente !== usuarioNombre) {
+      // Mostramos la respuesta del administrador
+      agregarMensaje(`<span style="color:#28a745;">&#128187; ${data.remitente}:</span> <span style="color:#ccc;">${data.mensaje}</span>`);
+    }
+  });
+
+  function agregarMensaje(textoHTML) {
+    const contenedor = document.getElementById("chatMessages");
+    const p = document.createElement("div");
+    p.style.marginBottom = "6px";
+    p.style.lineHeight = "1.4";
+    p.innerHTML = textoHTML;
+    contenedor.appendChild(p);
+    contenedor.scrollTop = contenedor.scrollHeight;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && document.activeElement.id !== "chatInput" && ticketCreado === null) {
+      crearTicket();
+    }
+  });
+</script>
+</body>
+</html>

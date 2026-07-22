@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | TI Tickets</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+  <style>
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+      100% { transform: translateX(0); }
+    }
+    .shake { animation: shake 0.3s; }
+    .fixed-logo {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        z-index: 1000;
+    }
+    .fixed-logo img {
+        width: 150px;
+        height: auto;
+        opacity: 0.8;
+        transition: opacity 0.3s ease;
+    }
+    .fixed-logo img:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="particles-js"></div>
+
+  <div class="container">
+    <h1>Iniciar sesion</h1>
+    <div class="card">
+      <input type="text" id="usuario" placeholder="Usuario">
+      <input type="password" id="password" placeholder="Contrasena">
+      <button onclick="loginAdmin()" class="btn btn-admin">Ingresar</button>
+      <p id="errorMsg" class="error" style="opacity:0; transition: opacity 0.4s;"></p>
+    </div>
+  </div>
+
+  <div class="fixed-logo">
+    <img src="images/Logo.png" alt="Logo de TI Tickets">
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script src="js/particles-config.js"></script>
+  <script src="config.js"></script>
+
+  <script>
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const btn = document.querySelector('.btn-admin');
+        btn.classList.add('animate');
+        setTimeout(() => btn.classList.remove('animate'), 150);
+        loginAdmin();
+      }
+    });
+
+    function loginAdmin() {
+      const usuario = document.getElementById("usuario").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const errorMsg = document.getElementById("errorMsg");
+
+      if (usuario === '' || password === '') {
+        mostrarError('Todos los campos son obligatorios.');
+        return;
+      }
+      ocultarError();
+
+      // Usamos API_URL de config.js
+      fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuario, password })
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('Credenciales incorrectas');
+        return res.json();
+      })
+      .then(data => {
+        if (data.token) {
+          // Guardamos token, rol y nombre para usarlos en el panel
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("userRol", data.rol);
+          localStorage.setItem("userName", data.nombre);
+          window.location.href = "panel-admin.html";
+        } else {
+          mostrarError("Credenciales incorrectas.");
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        mostrarError(err.message === 'Credenciales incorrectas' ? "Credenciales incorrectas." : "Error en la conexión.");
+      });
+    }
+
+    function mostrarError(mensaje) {
+      const errorMsg = document.getElementById("errorMsg");
+      errorMsg.innerText = mensaje;
+      errorMsg.style.opacity = '1';
+      errorMsg.classList.remove('shake');
+      void errorMsg.offsetWidth;
+      errorMsg.classList.add('shake');
+    }
+
+    function ocultarError() {
+      document.getElementById("errorMsg").style.opacity = '0';
+    }
+  </script>
+</body>
+</html>

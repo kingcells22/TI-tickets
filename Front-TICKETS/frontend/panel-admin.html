@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel de Administracion</title>
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #010D1A; margin: 0; padding: 0; color: #fff; }
+    #particles-js { position: fixed; width: 100%; height: 100%; z-index: -1; top: 0; left: 0; }
+    
+    .app-header { background-color: #0A1F33; padding: 30px 20px; text-align: center; border-bottom: 1px solid #1e90ff; display: flex; align-items: center; position: relative; }
+    .app-header .logo { max-width: 120px; height: auto; margin-right: 30px; margin-left: 30px; }
+    .app-header h1 { margin: 0; font-size: 36px; color: #1e90ff; flex-grow: 1; text-align: center; }
+    .header-right { position: absolute; right: 30px; display: flex; align-items: center; gap: 15px; }
+    .header-username { font-weight: bold; color: #1e90ff; font-size: 16px; }
+    .logout-btn { background-color: #f00; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    .logout-btn:hover { background-color: #cc0000; }
+    
+    .container { padding: 30px; }
+    #ticketsTable { width: 100%; border-collapse: collapse; background-color: #0A1F33; color: #fff; }
+    #ticketsTable th, #ticketsTable td { padding: 12px; border: 1px solid #333; text-align: center; }
+    #ticketsTable th { background-color: #007bff; }
+    #ticketsTable tr:nth-child(even) { background-color: #0F2A45; }
+    
+    .btn { border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; margin: 2px; transition: background-color 0.3s ease, opacity 0.3s ease; font-weight: bold;}
+    .resolve-btn { background-color: #28a745; color: white; }
+    .chat-btn { background-color: #ffc107; color: #000; }
+    
+    .report-btn { background-color: #17a2b8; color: white; padding: 10px 20px; font-size: 16px; margin-bottom: 15px; display: none; }
+    .pdf-btn { background-color: #6f42c1; color: white; padding: 10px 20px; font-size: 16px; margin-bottom: 15px; display: none; margin-left: 10px; }
+    .pdf-mensual-btn { background-color: #fd7e14; color: white; padding: 10px 20px; font-size: 16px; margin-bottom: 15px; margin-left: 10px; }
+    .proyecto-btn { background-color: #6f42c1; color: white; padding: 10px 20px; font-size: 16px; margin-bottom: 15px; margin-left: 10px; }
+
+    .btn-disabled { background-color: #6c757d !important; color: #ccc !important; cursor: not-allowed !important; border: 1px solid #6c757d !important; opacity: 0.6; }
+    .chat-btn-disabled { background-color: #adb5bd !important; border-color: #adb5bd !important; }
+    .chat-window { position: fixed; background: #0A1F33; border: 1px solid #007bff; border-radius: 10px; width: 300px; z-index: 99999; display: flex; flex-direction: column; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+    .chat-header { background: #007bff; color: #fff; padding: 8px; border-radius: 10px 10px 0 0; font-size: 14px; display: flex; justify-content: space-between; align-items: center; cursor: grab; }
+    .chat-messages { height: 180px; overflow-y: auto; padding: 8px; text-align: left; }
+    .chat-input { display: flex; padding: 8px; }
+    .chat-input input { flex: 1; padding: 6px; margin-right: 5px; border-radius: 3px; border: 1px solid #ccc; color: #000;}
+    .chat-input button { padding: 6px 10px; border-radius: 3px; cursor: pointer;}
+    .pagination-controls { display: flex; justify-content: center; align-items: center; margin-top: 20px; color: white; }
+    .pagination-controls button { background-color: #007bff; color: white; border: none; padding: 8px 12px; margin: 0 5px; border-radius: 5px; cursor: pointer; }
+    .pagination-controls button:disabled { background-color: #555; cursor: not-allowed; }
+    .pagination-controls select { padding: 6px; margin: 0 5px; border-radius: 5px; background-color: #0F2A45; color: white; border: 1px solid #333; }
+  </style>
+</head>
+
+<body>
+<div id="particles-js"></div>
+<div class="app-header">
+  <img src="images/Logo.png" alt="Logo de TI Tickets" class="logo">
+  <h1>Panel de Administraci&oacute;n</h1>
+  <div class="header-right">
+      <span id="headerUserName" class="header-username"></span>
+      <button class="logout-btn" onclick="logout()">Cerrar Sesi&oacute;n</button>
+  </div>
+</div>
+
+<div class="container">
+  <button id="btnReportes" class="btn report-btn" onclick="abrirReportes()">Ver Resumen del Equipo</button>
+  <button id="btnInformePdf" class="btn pdf-btn" onclick="abrirModalPdf('semanal')">[PDF] Informe Semanal</button>
+  <button class="btn pdf-mensual-btn" onclick="abrirModalPdf('mensual')">[PDF] Mi Informe Mensual</button>
+  <br>
+  <button class="btn proyecto-btn" onclick="abrirModalActividad()">+ Registrar Proyecto / Operaci&oacute;n OTIC</button>
+  <button class="btn resolve-btn" style="padding: 10px 20px; font-size: 16px; margin-bottom: 15px;" onclick="abrirModalManual()">+ Registrar Ticket R&aacute;pido</button>
+
+  <table id="ticketsTable">
+    <thead>
+      <tr><th>ID</th><th>Fecha</th><th>Nombre</th><th>Centro</th><th>Falla</th><th>Status</th><th>Atendido Por</th><th>Resoluci&oacute;n</th><th>Soluci&oacute;n</th><th>Acciones</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="pagination-controls">
+    <button id="prevPageBtn" onclick="changePage(currentPage - 1)">Anterior</button>
+    <span>P&aacute;gina <span id="currentPageSpan">1</span> de <span id="totalPagesSpan">1</span></span>
+    <select id="pageSelect" onchange="goToPage(this.value)"></select>
+    <button id="nextPageBtn" onclick="changePage(currentPage + 1)">Siguiente</button>
+  </div>
+</div>
+
+<div id="actividadModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#0A1F33; padding:25px; border-radius:10px; width:450px; text-align:center; border: 1px solid #6f42c1;">
+    <h2 style="color: #6f42c1; margin-top:0;">Bit&aacute;cora de Proyectos OTIC</h2>
+    <p style="font-size:12px; color:#aaa; margin-bottom:15px;">Registra mantenimientos, configuraciones o tareas de red.</p>
+    <input type="text" id="actTitulo" placeholder="T&iacute;tulo (Ej: Estabilizaci&oacute;n del Servidor Web)" style="padding:10px;width:90%;margin-bottom:10px; background:#fff; color:#000;">
+    <textarea id="actAccion" placeholder="¿Qu&eacute; se hizo? (Ej: Sustituci&oacute;n de enlace de red...)" rows="3" style="padding:10px;width:90%;margin-bottom:10px; background:#fff; color:#000;"></textarea>
+    <textarea id="actImpacto" placeholder="Impacto / Beneficio (Ej: Garantiza conexi&oacute;n s&oacute;lida...)" rows="3" style="padding:10px;width:90%;margin-bottom:15px; background:#fff; color:#000;"></textarea>
+    <button onclick="guardarActividad()" class="btn" style="background:#6f42c1; color:white;">Guardar en Bit&aacute;cora</button>
+    <button onclick="cerrarModalActividad()" class="btn" style="background:#dc3545; color:white;">Cancelar</button>
+  </div>
+</div>
+
+<div id="resolverModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#0A1F33; padding:20px; border-radius:10px; width:300px; text-align:center;">
+    <h2>Resolver Ticket</h2>
+    <select id="modalAtendidoPor" style="padding:8px;width:95%;margin-bottom:10px;">
+      <option value="" disabled selected>Selecciona T&eacute;cnico...</option>
+      <option value="Anthony Dominguez">Anthony Dominguez</option>
+      <option value="Stefano Stella">Stefano Stella</option>
+      <option value="Anselmo Indriago">Anselmo Indriago</option>
+      <option value="Kenmerry Navarro">Kenmerry Navarro</option>
+    </select>
+    <select id="modalStatus" style="padding:8px;width:95%;margin-bottom:10px;">
+      <option value="Por Atender">Por Atender</option>
+      <option value="En proceso">En proceso</option>
+      <option value="Resuelto">Resuelto</option>
+    </select>
+    <textarea id="modalSolucion" placeholder="Escribe la soluci&oacute;n aqu&iacute;..." rows="4" style="padding:8px;width:90%;margin-bottom:10px;"></textarea>
+    <button onclick="confirmarResolucion()" class="btn resolve-btn">Confirmar</button>
+    <button onclick="cerrarModal()" class="btn" style="background:#dc3545; color:white;">Cancelar</button>
+  </div>
+</div>
+
+<div id="manualModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#0A1F33; padding:25px; border-radius:10px; width:350px; text-align:center; border: 1px solid #28a745;">
+    <h2 style="color: #28a745; margin-top:0;">Registro R&aacute;pido</h2>
+    <input type="text" id="manualNombre" placeholder="Nombre del Usuario" style="padding:8px;width:90%;margin-bottom:10px; background:#fff; color:#000;">
+    <input type="text" id="manualCentro" placeholder="Departamento / Centro" style="padding:8px;width:90%;margin-bottom:10px; background:#fff; color:#000;">
+    <textarea id="manualFalla" placeholder="Falla reportada..." rows="2" style="padding:8px;width:90%;margin-bottom:10px; background:#fff; color:#000;"></textarea>
+    <select id="manualStatus" style="padding:8px;width:95%;margin-bottom:10px; background:#fff; color:#000;">
+      <option value="Resuelto" selected>Resuelto (Cerrar de una vez)</option>
+      <option value="En proceso">En proceso (Pendiente)</option>
+    </select>
+    <textarea id="manualSolucion" placeholder="Soluci&oacute;n aplicada..." rows="3" style="padding:8px;width:90%;margin-bottom:15px; background:#fff; color:#000;"></textarea>
+    <button onclick="guardarTicketManual()" class="btn resolve-btn">Registrar</button>
+    <button onclick="cerrarModalManual()" class="btn" style="background:#dc3545; color:white;">Cancelar</button>
+  </div>
+</div>
+
+<div id="reportesModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#0A1F33; padding:20px; border-radius:10px; width:400px; text-align:center;">
+    <h2>Rendimiento del Equipo</h2>
+    <div id="reporteContenido" style="margin-bottom: 15px; text-align: left; background: #010D1A; padding: 10px; border-radius: 5px;">Cargando...</div>
+    <button onclick="cerrarReportes()" class="btn" style="background:#dc3545; color:white;">Cerrar</button>
+  </div>
+</div>
+
+<div id="pdfModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#0A1F33; padding:25px; border-radius:10px; width:600px; text-align:center; border: 1px solid #6f42c1;">
+    <h2 id="pdfModalTitle" style="color: #6f42c1; margin-top:0;">Generador de Informes Ejecutivos</h2>
+    <p style="color:#aaa; font-size: 13px; margin-bottom: 15px;">Los proyectos registrados y los tickets de la semana se agregar&aacute;n autom&aacute;ticamente.</p>
+    <div style="text-align: left; margin-bottom: 10px;">
+        <label style="color: #1e90ff; font-weight: bold;">Recomendaci&oacute;n Estrat&eacute;gica y Riesgos (Opcional):</label>
+        <textarea id="textoOtrasActividades" rows="6" placeholder="Ej: Se recomienda planificar una revisi&oacute;n de los enlaces físicos restantes..." style="width: 95%; padding: 10px; margin-top: 5px; border-radius: 5px; background:#fff; color:#000; font-family: Arial;"></textarea>
+    </div>
+    <button onclick="generarYDescargarPDF()" class="btn" style="background-color: #6f42c1; color: white; width: 100%; margin-bottom: 10px; padding: 12px; font-weight: bold;">Generar y Descargar PDF</button>
+    <button onclick="cerrarModalPdf()" class="btn" style="background:#dc3545; color:white; width: 100%; padding: 12px;">Cancelar</button>
+  </div>
+</div>
+
+<div id="pdfWrapper" style="display: none; background: white; width: 720px; position: absolute; top: 0; left: -9999px; z-index: -9999;">
+    <div id="documentoPDF" style="background-color: #ffffff !important; color: #000000 !important; padding: 35px; font-family: Arial, sans-serif; width: 720px; box-sizing: border-box;">
+        <table style="width: 100%; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 20px;">
+            <tr>
+                <td style="width: 30%; vertical-align: middle; text-align: left;">
+                    <img src="images/Logo.png" style="max-width: 140px; height: auto;">
+                </td>
+                <td style="width: 70%; text-align: right; vertical-align: middle;">
+                    <h2 id="pdfHeaderTitle" style="margin: 0 0 5px 0; color: #0056b3; font-size: 15px; line-height: 1.3;"></h2>
+                    <p id="pdfPeriodoLine" style="margin: 3px 0; color: #333; font-size: 11px;"></p>
+                    <p style="margin: 3px 0; color: #333; font-size: 11px;">Dpto: IT / Infraestructura</p>
+                </td>
+            </tr>
+        </table>
+        <div id="pdfDynamicContent" style="margin-bottom: 20px; text-align: justify;"></div>
+        <h3 id="pdfTitleRecomendacion" style="color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; font-size: 14px;">Recomendaci&oacute;n Estrat&eacute;gica y Riesgos</h3>
+        <div id="pdfOtrasActividades" style="margin-bottom: 40px; font-size: 12px; line-height: 1.6; text-align: justify; color: #000;"></div>
+        <div style="margin-top: 50px; text-align: center;">
+            <p style="color: #000; margin-bottom: 5px;">_________________________________________</p>
+            <p id="pdfFirmaNombre" style="font-weight: bold; margin: 0; color: #000; font-size: 13px;"></p>
+            <p id="pdfFirmaCargo" style="margin: 0; font-size: 11px; color: #555;">Coordinaci&oacute;n OTIC</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="js/particles-config.js"></script>
+<script src="config.js"></script>
+
+<script>
+const socketUrl = API_BASE_URL.replace('/api', ''); 
+const socket = io(socketUrl);
+
+let ticketEnResolucion = null;
+let chatVentanas = {};
+let allTicketsData = [];
+let currentPage = 1;
+const ticketsPerPage = 15;
+let totalPages = 1;
+let datosParaPDF = null;
+let tipoInformeActual = 'semanal';
+
+function logout() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('userRol');
+  localStorage.removeItem('userName');
+  window.location.href = 'index.html';
+}
+
+function verificarRol() {
+    const rol = (localStorage.getItem('userRol') || '').toLowerCase();
+    if (rol === 'coordinador' || rol === 'admin' || rol === 'administrador') {
+        document.getElementById('btnReportes').style.display = 'inline-block';
+        document.getElementById('btnInformePdf').style.display = 'inline-block';
+    }
+}
+
+async function cargarTickets() {
+  const token = localStorage.getItem('token');
+  if (!token) { window.location.href = 'login.html'; return; }
+  try {
+      const res = await fetch(`${API_URL_TICKETS}/list?page=${currentPage}&limit=${ticketsPerPage}`, { headers: { 'Authorization': 'Bearer ' + token } });
+      const data = await res.json();
+      allTicketsData = data.tickets || [];
+      totalPages = data.totalPages || 1;
+
+      const tbody = document.querySelector('#ticketsTable tbody');
+      tbody.innerHTML = '';
+      allTicketsData.forEach(ticket => {
+        const row = tbody.insertRow();
+        row.insertCell().textContent = ticket.id_ticket;
+        row.insertCell().textContent = new Date(ticket.fecha_creacion).toLocaleString();
+        row.insertCell().textContent = ticket.nombre;
+        row.insertCell().textContent = ticket.centro;
+        row.insertCell().textContent = ticket.falla;
+        
+        const statusCell = row.insertCell();
+        let bgColor = ticket.status === 'Resuelto' ? '#28a745' : (ticket.status === 'En proceso' ? '#ffc107' : '#dc3545');
+        let txtColor = ticket.status === 'En proceso' ? '#000' : '#fff';
+        statusCell.innerHTML = `<span style="background-color: ${bgColor}; color: ${txtColor}; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">${ticket.status || 'Por Atender'}</span>`;
+
+        row.insertCell().textContent = ticket.atendido_por || '-';
+        row.insertCell().textContent = ticket.fecha_resolucion ? new Date(ticket.fecha_resolucion).toLocaleString() : '-';
+        row.insertCell().textContent = ticket.solucion || '-';
+
+        const actionsCell = row.insertCell();
+        const isResolved = ticket.status === 'Resuelto';
+
+        const resolveButton = document.createElement('button');
+        resolveButton.textContent = 'Resolver';
+        resolveButton.className = `btn resolve-btn ${isResolved ? 'btn-disabled' : ''}`;
+        resolveButton.onclick = isResolved ? null : () => abrirModal(ticket.id_ticket);
+        resolveButton.disabled = isResolved;
+        actionsCell.appendChild(resolveButton);
+
+        const chatButton = document.createElement('button');
+        chatButton.textContent = 'Chat';
+        chatButton.className = `btn chat-btn ${isResolved ? 'btn-disabled chat-btn-disabled' : ''}`;
+        chatButton.onclick = isResolved ? null : () => abrirChat(ticket.id_ticket, ticket.nombre);
+        chatButton.disabled = isResolved;
+        actionsCell.appendChild(chatButton);
+
+        socket.emit('unirse_ticket', ticket.id_ticket);
+      });
+      updatePaginationControls();
+  } catch(e) { console.error(e); }
+}
+
+function updatePaginationControls() {
+    document.getElementById('currentPageSpan').innerText = currentPage;
+    document.getElementById('totalPagesSpan').innerText = totalPages;
+    document.getElementById('prevPageBtn').disabled = (currentPage === 1);
+    document.getElementById('nextPageBtn').disabled = (currentPage === totalPages);
+    const pageSelect = document.getElementById('pageSelect');
+    pageSelect.innerHTML = '';
+    for (let i = 1; i <= totalPages; i++) {
+        const option = document.createElement('option');
+        option.value = i; option.innerText = i;
+        if (i === currentPage) option.selected = true;
+        pageSelect.appendChild(option);
+    }
+}
+window.changePage = function(newPage) { if (newPage >= 1 && newPage <= totalPages) { currentPage = newPage; cargarTickets(); } }
+window.goToPage = function(page) { currentPage = parseInt(page); cargarTickets(); }
+
+window.abrirModal = function(id) {
+  ticketEnResolucion = id;
+  const userName = localStorage.getItem('userName');
+  const selectAtendido = document.getElementById('modalAtendidoPor');
+  selectAtendido.value = ''; 
+  for(let i = 0; i < selectAtendido.options.length; i++) { if(selectAtendido.options[i].value === userName) { selectAtendido.selectedIndex = i; break; } }
+  document.getElementById('modalStatus').value = 'Por Atender';
+  document.getElementById('modalSolucion').value = '';
+  document.getElementById('resolverModal').style.display = 'flex';
+};
+window.cerrarModal = function() { document.getElementById('resolverModal').style.display = 'none'; };
+window.confirmarResolucion = async function() {
+  const atendidoPor = document.getElementById('modalAtendidoPor').value; const status = document.getElementById('modalStatus').value; const solucion = document.getElementById('modalSolucion').value; const token = localStorage.getItem('token');
+  if(!atendidoPor) return;
+  try {
+    const response = await fetch(`${API_URL}/resolve/${ticketEnResolucion}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ atendido_por: atendidoPor, status, solucion }) });
+    if (response.ok) { socket.emit("ticket_resuelto", ticketEnResolucion); }
+  } catch (error) { console.error(error); }
+  cerrarModal(); cargarTickets();
+};
+
+window.abrirModalActividad = function() {
+    document.getElementById('actTitulo').value = '';
+    document.getElementById('actAccion').value = '';
+    document.getElementById('actImpacto').value = '';
+    document.getElementById('actividadModal').style.display = 'flex';
+};
+window.cerrarModalActividad = function() { document.getElementById('actividadModal').style.display = 'none'; };
+window.guardarActividad = async function() {
+    const titulo = document.getElementById('actTitulo').value.trim();
+    const accion = document.getElementById('actAccion').value.trim();
+    const impacto = document.getElementById('actImpacto').value.trim();
+    const tecnico = localStorage.getItem('userName');
+    const token = localStorage.getItem('token');
+    if(!titulo || !accion) { alert("T\u00EDtulo y Acci\u00F3n son obligatorios."); return; }
+    try {
+        const response = await fetch(`${API_URL}/actividad`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ titulo, accion, impacto, tecnico }) });
+        if (response.ok) { alert("✅ Proyecto registrado."); cerrarModalActividad(); } 
+    } catch (error) { console.error(error); }
+};
+
+window.abrirModalPdf = async function(tipo) {
+    tipoInformeActual = tipo; 
+    const token = localStorage.getItem('token');
+    try {
+        const res = await fetch(`${API_URL}/informe-pdf?tipo=${tipo}`, { headers: { 'Authorization': 'Bearer ' + token } });
+        if(!res.ok) throw new Error("Error servidor");
+        datosParaPDF = await res.json();
+        document.getElementById('pdfModalTitle').innerText = tipo === 'mensual' ? 'Armar Mi Informe Mensual' : 'Armar Informe Semanal Ejecutivo';
+        document.getElementById('textoOtrasActividades').value = ''; 
+        document.getElementById('pdfModal').style.display = 'flex';
+    } catch (err) { alert("Error al cargar datos."); }
+};
+window.cerrarModalPdf = function() { document.getElementById('pdfModal').style.display = 'none'; };
+
+window.generarYDescargarPDF = function() {
+    if(!datosParaPDF) return;
+    const headerTitle = document.getElementById('pdfHeaderTitle');
+    const periodoLine = document.getElementById('pdfPeriodoLine');
+    document.getElementById('pdfFirmaNombre').innerText = datosParaPDF.nombre_tecnico;
+    const dynamicContent = document.getElementById('pdfDynamicContent');
+    let contentHTML = '';
+    let numeroSeccion = 1;
+
+    if (tipoInformeActual === 'mensual') {
+        headerTitle.innerHTML = "INFORME MENSUAL DE INFRAESTRUCTURA, TELECOMUNICACIONES Y CIBERSEGURIDAD";
+        periodoLine.innerHTML = `Especialista: <strong>${datosParaPDF.nombre_tecnico}</strong><br>Periodo: ${datosParaPDF.mes_texto}`;
+        document.getElementById('pdfFirmaCargo').innerText = 'Especialista de Soporte IT';
+        contentHTML += `<h3 style="color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; font-size: 14px;">${numeroSeccion}. Gesti&oacute;n de Operaciones (Tickets)</h3>`;
+        contentHTML += `<p style="font-size: 12px; color: #000; line-height: 1.6; margin-bottom: 20px;">Durante el presente periodo, el especialista ejecut&oacute; operaciones de soporte t&eacute;cnico resolviendo satisfactoriamente <strong>${datosParaPDF.tickets.length} requerimientos operativos</strong>, garantizando la continuidad de los servicios de la OTIC.</p>`;
+        numeroSeccion++;
+    } else {
+        headerTitle.innerHTML = "INFORME SEMANAL DE INFRAESTRUCTURA, TELECOMUNICACIONES Y CIBERSEGURIDAD";
+        periodoLine.innerHTML = `Periodo: ${datosParaPDF.fechaInicio} al ${datosParaPDF.fechaFin}`;
+        document.getElementById('pdfFirmaCargo').innerText = 'Coordinaci\u00F3n OTIC';
+    }
+
+    if(datosParaPDF.actividades && datosParaPDF.actividades.length > 0) {
+        datosParaPDF.actividades.forEach((act) => {
+            contentHTML += `<h3 style="color: #333; font-size: 14px; margin-top: 15px; margin-bottom: 5px;">${numeroSeccion}. ${act.titulo}</h3>`;
+            contentHTML += `<p style="font-size: 12px; color: #000; margin: 3px 0;"><strong>Ejecuci&oacute;n / Acci&oacute;n:</strong> ${act.accion.replace(/\n/g, '<br>')}</p>`;
+            if(act.impacto) { contentHTML += `<p style="font-size: 12px; color: #000; margin: 3px 0;"><strong>Impacto Estrat&eacute;gico / Valor:</strong> ${act.impacto.replace(/\n/g, '<br>')}</p>`; }
+            if (tipoInformeActual === 'semanal') { contentHTML += `<p style="font-size: 11px; color: #555; font-style: italic; margin-top: 2px;">Especialista Responsable: ${act.tecnico}</p>`; }
+            numeroSeccion++;
+        });
+    }
+
+    if (tipoInformeActual === 'semanal') {
+        contentHTML += `<h3 style="color: #333; font-size: 14px; margin-top: 25px; margin-bottom: 5px;">${numeroSeccion}. Soporte T&eacute;cnico y Mantenimiento a Usuarios</h3>`;
+        contentHTML += `<p style="font-size: 12px; color: #000; margin-bottom: 5px;">Se atendi&oacute; un volumen total de <strong>${datosParaPDF.tickets.length} incidencias</strong>, distribuidas en el equipo t&eacute;cnico de la siguiente manera para restablecer la operatividad institucional:</p>`;
+        contentHTML += `<ul style="font-size: 12px; color: #000;">`;
+        const agrupados = {};
+        datosParaPDF.tickets.forEach(t => {
+            const tec = t.atendido_por || 'No Asignado';
+            agrupados[tec] = (agrupados[tec] || 0) + 1;
+        });
+        for(const [tec, cant] of Object.entries(agrupados)) { contentHTML += `<li><strong>${tec}:</strong> ${cant} requerimientos atendidos.</li>`; }
+        contentHTML += `</ul>`;
+        numeroSeccion++;
+    }
+
+    dynamicContent.innerHTML = contentHTML;
+    document.getElementById('pdfTitleRecomendacion').innerHTML = `${numeroSeccion}. Recomendaci&oacute;n Estrat&eacute;gica y Pr&oacute;ximos Pasos`;
+
+    let recomendaciones = document.getElementById('textoOtrasActividades').value.trim();
+    if (!recomendaciones) { recomendaciones = "El departamento oper&oacute; bajo par&aacute;metros estables sin riesgos críticos identificados para este periodo."; } 
+    else { recomendaciones = recomendaciones.replace(/\n/g, '<br>'); }
+    document.getElementById('pdfOtrasActividades').innerHTML = recomendaciones;
+
+    const wrapper = document.getElementById('pdfWrapper');
+    wrapper.style.display = 'block';
+
+    const elementoParaImprimir = document.getElementById('documentoPDF');
+    const filename = tipoInformeActual === 'mensual' ? `Informe_Mensual_${datosParaPDF.nombre_tecnico.replace(/\s+/g, '_')}.pdf` : `Informe_Semanal_OTIC_${datosParaPDF.fechaInicio.replace(/\//g, '-')}.pdf`;
+    const opciones = { margin: [15, 10, 15, 10], filename: filename, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+    
+    html2pdf().set(opciones).from(elementoParaImprimir).save().then(() => { wrapper.style.display = 'none'; cerrarModalPdf(); });
+};
+
+
+/* =========================================
+   SISTEMA DE CHAT BLINDADO DEL LADO DEL ADMIN
+   ========================================= */
+
+socket.on("nuevo_ticket", (data) => { 
+    // MAGIA: El Admin se une a la sala inmediatamente sin esperar a que cargue la tabla
+    if (data && data.id_ticket) {
+        socket.emit('unirse_ticket', data.id_ticket);
+    }
+    if (currentPage === 1) cargarTickets(); else { currentPage = 1; cargarTickets(); } 
+});
+
+socket.on("ticket_resuelto", () => { cargarTickets(); });
+
+socket.on("mensaje_chat", async (data) => {
+  try {
+      let miNombre = localStorage.getItem('userName') || 'Administrador';
+      
+      // EXPLICACION DEL ERROR ARREGLADO:
+      // Si usas tu propio nombre para probar ("Kenmerry Navarro"), el panel creía que te respondías a ti mismo
+      // Ahora usamos "fromAdmin" para saber con exactitud si el mensaje salió del panel de técnicos.
+      if (data.fromAdmin && data.remitente === miNombre) return;
+
+      // Si la ventana no existe, la abre.
+      if (!chatVentanas[data.ticket]) {
+        let nombreUsuarioParaChat = data.remitente;
+        const relevantTicket = allTicketsData.find(t => String(t.id_ticket) === String(data.ticket));
+        if (relevantTicket && relevantTicket.nombre) {
+            nombreUsuarioParaChat = relevantTicket.nombre;
+        }
+        abrirChat(data.ticket, nombreUsuarioParaChat);
+      } else { 
+        // Si existe pero está oculta, la muestra.
+        chatVentanas[data.ticket].style.display = 'flex'; 
+      }
+      
+      // Diferenciar visualmente Técnico vs Usuario
+      let colorUser = data.fromAdmin ? '#ffc107' : '#1e90ff';
+      let iconoUser = data.fromAdmin ? '&#128187;' : '&#128100;';
+
+      mostrarMensajeChat(data.ticket, `<span style="color:${colorUser};">${iconoUser} ${data.remitente}:</span> <span style="color:#ccc;">${data.mensaje}</span>`);
+  } catch (e) {
+      console.error("Error al procesar mensaje:", e);
+  }
+});
+
+function abrirChat(ticketId, nombreUsuario) {
+  if (chatVentanas[ticketId]) { chatVentanas[ticketId].style.display = 'flex'; return; }
+  const div = document.createElement('div'); div.className = 'chat-window';
+  const currentOpenChats = Object.keys(chatVentanas).filter(id => chatVentanas[id] && chatVentanas[id].style.display !== 'none').length;
+  div.style.bottom = `${30 + (currentOpenChats * 240)}px`; div.style.right = '20px';
+  
+  // Se añade el evento onkeydown para la tecla ENTER
+  div.innerHTML = `
+    <div class="chat-header">
+        <span>&#128172; ${nombreUsuario} | Tck #${ticketId}</span>
+        <button onclick="cerrarChatAdmin('${ticketId}')" style="background:none;border:none;color:white;cursor:pointer;font-weight:bold;">X</button>
+    </div>
+    <div id="chatMessages_${ticketId}" class="chat-messages"></div>
+    <div class="chat-input">
+        <input type="text" id="chatInput_${ticketId}" placeholder="Escribe aqu&iacute;..." onkeydown="if(event.key === 'Enter') enviarMensaje('${ticketId}')">
+        <button onclick="enviarMensaje('${ticketId}')" style="background:#007bff; color:white; border:none; padding:6px; cursor:pointer; border-radius:3px; font-weight:bold;">Enviar</button>
+    </div>
+  `;
+  document.body.appendChild(div); chatVentanas[ticketId] = div; div.style.display = 'flex';
+}
+
+function cerrarChatAdmin(ticketId) { 
+    if (chatVentanas[ticketId]) { document.body.removeChild(chatVentanas[ticketId]); delete chatVentanas[ticketId]; } 
+}
+
+function mostrarMensajeChat(ticketId, textoHTML) { 
+    const msgDiv = document.getElementById(`chatMessages_${ticketId}`); 
+    if (msgDiv) { 
+        const msg = document.createElement('div'); 
+        msg.style.marginBottom = "6px";
+        msg.style.lineHeight = "1.4";
+        msg.innerHTML = textoHTML; 
+        msgDiv.appendChild(msg); 
+        msgDiv.scrollTop = msgDiv.scrollHeight; 
+    } 
+}
+
+function enviarMensaje(ticketId) { 
+    const input = document.getElementById(`chatInput_${ticketId}`); 
+    const mensaje = input.value.trim(); 
+    if (!mensaje) return; 
+    let miNombre = localStorage.getItem('userName') || 'Administrador';
+    
+    // Bandera "fromAdmin" para que los demás sepan que es respuesta oficial del técnico
+    socket.emit("mensaje_chat", { ticket: ticketId, remitente: miNombre, mensaje: mensaje, fromAdmin: true }); 
+    mostrarMensajeChat(ticketId, `<span style="color:#28a745;">&#128187; T&uacute;:</span> <span style="color:#fff;">${mensaje}</span>`); 
+    input.value = ''; 
+}
+
+document.addEventListener("DOMContentLoaded", () => { 
+    verificarRol(); cargarTickets(); 
+    let userName = localStorage.getItem('userName');
+    if (!userName || userName === 'null' || userName.trim() === '') { userName = "Usuario Desconocido"; }
+    let userRol = (localStorage.getItem('userRol') || 'tecnico').toLowerCase();
+    let rolText = '(TECNICO)';
+    if (userRol === 'coordinador' || userRol === 'admin' || userRol === 'administrador') { rolText = '(ADMINISTRADOR)'; }
+    document.getElementById('headerUserName').innerHTML = `&#128100; ${userName} ${rolText}`;
+});
+
+window.abrirModalManual = function() { document.getElementById('manualModal').style.display = 'flex'; };
+window.cerrarModalManual = function() { document.getElementById('manualModal').style.display = 'none'; };
+window.guardarTicketManual = async function() {
+    const nombre = document.getElementById('manualNombre').value.trim(); const centro = document.getElementById('manualCentro').value.trim(); const falla = document.getElementById('manualFalla').value.trim(); const status = document.getElementById('manualStatus').value; const solucion = document.getElementById('manualSolucion').value.trim(); const atendido_por = localStorage.getItem('userName'); 
+    if(!nombre || !falla) return;
+    try {
+        const response = await fetch(`${API_URL_TICKETS}/create-manual`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, centro, falla, status, solucion, atendido_por }) });
+        if (response.ok) { const data = await response.json(); socket.emit("nuevo_ticket", data); cerrarModalManual(); }
+    } catch (error) { console.error(error); }
+};
+window.abrirReportes = async function() {
+    document.getElementById('reportesModal').style.display = 'flex';
+    const token = localStorage.getItem('token');
+    try {
+        const res = await fetch(`${API_URL}/reportes`, { headers: { 'Authorization': 'Bearer ' + token } });
+        if(!res.ok) throw new Error("Acceso denegado.");
+        const data = await res.json();
+        let html = `<div style="text-align:center; color:#1e90ff; margin-bottom: 15px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 10px;">Reporte de la semana <br> <span style="color:#fff;">${data.fechaInicio} al ${data.fechaFin}</span></div>`;
+        html += '<ul style="list-style-type: none; padding: 0;">';
+        data.datos.forEach(t => { html += `<li style="padding:8px 0; border-bottom: 1px dashed #222;"><strong style="color:#28a745;">${t.atendido_por}:</strong> ${t.cantidad_resueltos} tickets resueltos</li>`; });
+        html += '</ul>'; document.getElementById('reporteContenido').innerHTML = html;
+    } catch (err) { document.getElementById('reporteContenido').innerHTML = `<span style="color:red;">${err.message}</span>`; }
+};
+window.cerrarReportes = function() { document.getElementById('reportesModal').style.display = 'none'; };
+</script>
+</body>
+</html>

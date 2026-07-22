@@ -1,0 +1,309 @@
+/* Fondo y texto general - MODO OSCURO TI TICKETS */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #010D1A !important; /* Azul Oscuro */
+  color: #ffffff; /* Texto blanco para resaltar sobre azul oscuro */
+  text-align: center;
+  padding: 20px;
+}
+
+/* Fondo animado con particles.js */
+#particles-js {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: #010D1A !important; /* Mismo color azul oscuro para particles.js */
+  z-index: -1;
+  top: 0;
+  left: 0;
+}
+
+/* Contenedor central */
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+
+/* Encabezados */
+h1 {
+  color: #1e90ff; /* Un azul claro/vibrante para encabezados */
+}
+
+/* Tarjetas o cajas */
+.card {
+  background-color: rgba(1, 13, 26, 0.5); /* Fondo blanco agrisado original para la tarjeta central */
+
+  padding: 40px 20px;
+  border-radius: 15px;
+  display: inline-block;
+
+  /* Borde delgado azul para definir la caja */
+  border: 1px solid #1e90ff;
+
+  /* Sombra suave para darle profundidad */
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+/* El texto dentro de las tarjetas debe ser oscuro para que se lea sobre el gris */
+.card h1, .card h2, .card p, .card label {
+  color: #333333;
+}
+
+/* Campos de texto y área de texto */
+input, textarea {
+  display: block;
+  width: 80%;
+  padding: 12px;
+  margin: 10px auto;
+  border-radius: 8px;
+  border: 1px solid #c8d0e7; /* Borde más suave */
+  background-color: #f0f2f5; /* Fondo muy claro para inputs, ligeramente diferente al fondo general */
+  color: #333333; /* Texto oscuro */
+}
+
+input::placeholder, textarea::placeholder {
+  color: #6c757d; /* Placeholder gris oscuro */
+}
+
+/* Botones generales */
+.btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: white;
+  font-size: 16px;
+  margin: 10px;
+}
+
+/* Botón usuario */
+.btn-usuario {
+  background-color: #007bff; /* Azul estándar */
+}
+
+/* Botón admin */
+.btn-admin {
+  background-color: #ff0000; /* Rojo para admin */
+}
+
+/* Botones con hover */
+.btn:hover {
+  opacity: 0.9;
+}
+
+/* Botón logout */
+.logout-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background-color: #ff0000; /* Rojo */
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background-color: #ff0000; /* Rojo más oscuro */
+}
+
+/* Botón resolver ticket */
+.resolve-btn {
+  background-color: #28a745; /* Verde */
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.resolve-btn:hover {
+  background-color: #218838; /* Verde más oscuro */
+}
+
+/* Tablas */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff; /* Fondo blanco para tablas */
+  color: #333333; /* Texto oscuro */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  margin-top: 20px;
+}
+
+th, td {
+  padding: 12px;
+  border: 1px solid #dee2e6; /* Borde claro */
+  text-align: center;
+}
+
+th {
+  background-color: #007bff; /* Azul para encabezados de tabla */
+  color: white;
+}
+
+tr:nth-child(even) {
+  background-color: #f8f9fa; /* Un gris muy claro para filas pares */
+}
+
+/* Mensajes de error o info */
+.error {
+  color: #dc3545; /* Rojo para errores */
+  margin-top: 10px;
+}
+
+/* Mensaje dinámico */
+#mensaje {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #007bff; /* Azul para mensajes de información */
+}
+
+/* Encabezado */
+header {
+  background-color: #007bff; /* Azul para el header */
+  color: white;
+  padding: 20px;
+  text-align: center;
+  position: relative;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 28px;
+  color: white;
+}
+
+/* Animación shake para errores */
+@keyframes shake {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+  100% { transform: translateX(0); }
+}
+
+.shake {
+  animation: shake 0.3s;
+}
+
+/* Estilos para botones deshabilitados (general) */
+.btn-disabled {
+  background-color: #adb5bd !important; /* Gris más claro para deshabilitado */
+  color: #6c757d !important; /* Texto gris más oscuro */
+  cursor: not-allowed !important;
+  border: 1px solid #adb5bd !important;
+  opacity: 0.7;
+}
+
+.btn-disabled:hover {
+    background-color: #adb5bd !important;
+    cursor: not-allowed !important;
+}
+
+/* Chat window */
+.chat-window {
+  display: none; /* Oculto por defecto */
+  position: fixed;
+  bottom: 15px;
+  right: 15px;
+  width: 350px;
+  height: 400px;
+  background: #ffffff; /* Fondo blanco */
+  border: 1px solid #007bff; /* Borde azul */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  border-radius: 8px;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1000;
+}
+
+.chat-header {
+  background: #007bff; /* Azul */
+  color: white;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+}
+
+.chat-header button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.2em;
+  cursor: pointer;
+}
+
+.chat-messages {
+  flex-grow: 1;
+  padding: 10px;
+  overflow-y: auto;
+  background: #f0f2f5; /* Fondo muy claro, similar al del input */
+  border: 1px solid #c8d0e7; /* Borde más suave */
+  margin: 5px;
+  border-radius: 5px;
+}
+
+.chat-input {
+  display: flex;
+  padding: 8px;
+  border-top: 1px solid #c8d0e7; /* Borde más suave */
+}
+
+.chat-input input {
+  flex: 1;
+  padding: 8px;
+  margin-right: 5px;
+  border: 1px solid #c8d0e7; /* Borde más suave */
+  background-color: #f8f9fa; /* Fondo muy claro */
+  color: #333333; /* Texto oscuro */
+  border-radius: 5px;
+}
+
+.chat-input button {
+  background-color: #007bff; /* Azul */
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.chat-input button:hover {
+    background-color: #0056b3; /* Azul más oscuro */
+}
+
+/* Estilos para el botón de chat */
+.chat-toggle-btn {
+  position: fixed;
+  bottom: 15px;
+  right: 15px;
+  background-color: #ffc107; /* Amarillo */
+  color: #000; /* Texto oscuro */
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 1.8em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  z-index: 999;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+}
+
+.chat-toggle-btn:hover {
+    transform: scale(1.05);
+}
+.chat-toggle-btn.hidden {
+    display: none;
+}
+.chat-btn-disabled { /* Si hay un chat-toggle-btn deshabilitado */
+    background-color: #adb5bd !important;
+    border-color: #adb5bd !important;
+}

@@ -2,68 +2,182 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Panel de Administracion</title>
+  <title>Panel de Administraci&oacute;n</title>
   <link rel="icon" href="images/favicon.ico" type="image/x-icon">
   <style>
-    body { font-family: Arial, sans-serif; background-color: #010D1A; margin: 0; padding: 0; color: #fff; }
+    body { font-family: Arial, sans-serif; background-color: #010D1A; margin: 0; padding: 0; color: #fff; display: flex; }
     #particles-js { position: fixed; width: 100%; height: 100%; z-index: -1; top: 0; left: 0; }
     
-    .app-header { background-color: #0A1F33; padding: 30px 20px; text-align: center; border-bottom: 1px solid #1e90ff; display: flex; align-items: center; position: relative; }
-    .app-header .logo { max-width: 120px; height: auto; margin-right: 30px; margin-left: 30px; }
-    .app-header h1 { margin: 0; font-size: 36px; color: #1e90ff; flex-grow: 1; text-align: center; }
-    .header-right { position: absolute; right: 30px; display: flex; align-items: center; gap: 15px; }
-    .header-username { font-weight: bold; color: #1e90ff; font-size: 16px; }
-    .logout-btn { background-color: #f00; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
-    .logout-btn:hover { background-color: #cc0000; }
+    /* BOTÓN HAMBURGUESA MÁS PEQUEÑO Y COMPACTO */
+    .hamburger-btn {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      background: rgba(10, 31, 51, 0.3);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 15px; /* Ícono más pequeño */
+      padding: 4px 8px; /* Botón más compacto */
+      border-radius: 4px;
+      cursor: pointer;
+      z-index: 1100;
+      transition: all 0.2s ease;
+    }
+    .hamburger-btn:hover {
+      background: rgba(30, 144, 255, 0.4);
+      border-color: #1e90ff;
+    }
+
+    /* SIDEBAR LATERAL IZQUIERDO (100% TRANSPARENTE COMO EL AGUA) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 270px;
+      height: 100vh;
+      background-color: transparent; /* Cero color, transparencia total */
+      /* Eliminamos el backdrop-filter (blur) que estaba difuminando y borrando las partículas */
+      border-right: 1px solid rgba(255, 255, 255, 0.15); /* Solo dejamos una línea sutil para separar el menú de la tabla */
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      box-sizing: border-box;
+      z-index: 1000;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
     
-    .container { padding: 30px; }
-    #ticketsTable { width: 100%; border-collapse: collapse; background-color: #0A1F33; color: #fff; }
-    #ticketsTable th, #ticketsTable td { padding: 12px; border: 1px solid #333; text-align: center; }
-    #ticketsTable th { background-color: #007bff; }
-    #ticketsTable tr:nth-child(even) { background-color: #0F2A45; }
+    /* Estado Oculto del Panel */
+    .sidebar.collapsed {
+      transform: translateX(-100%);
+    }
+
+    .sidebar-top { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; margin-top: 35px; }
+    .sidebar-logo { max-width: 90px; height: auto; margin-bottom: 5px; }
+    .sidebar-title { color: #1e90ff; font-size: 16px; font-weight: bold; text-align: center; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); width: 100%; padding-bottom: 10px; }
+    
+    .sidebar-nav { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+    
+    .menu-btn { 
+        background-color: transparent !important; 
+        color: #ffffff !important; 
+        border: none !important; 
+        text-align: left;
+        padding: 10px 15px; 
+        font-size: 14px; 
+        border-radius: 5px; 
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s ease; 
+    }
+    .menu-btn:hover { 
+        background-color: rgba(255, 255, 255, 0.1) !important; 
+        color: #1e90ff !important; 
+    }
+
+    .sidebar-footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+    .header-username { font-weight: bold; color: #1e90ff; font-size: 13px; text-align: center; word-break: break-word; }
+    .logout-btn { background-color: #f00; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; font-size: 14px; transition: background-color 0.3s; }
+    .logout-btn:hover { background-color: #cc0000; }
+
+    /* CONTENEDOR PRINCIPAL A LA DERECHA (CON ZONA SEGURA PARA EL BOTÓN) */
+    .main-content {
+      margin-left: 270px;
+      padding: 30px;
+      width: calc(100% - 270px);
+      box-sizing: border-box;
+      min-height: 100vh;
+      transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .main-content.expanded {
+      margin-left: 60px; /* Creamos una columna vacía a la izquierda para que el botón ☰ respire */
+      width: calc(100% - 60px);
+    }
+
+    #ticketsTable { width: 100%; border-collapse: collapse; background-color: rgba(10, 31, 51, 0.4); backdrop-filter: blur(8px); color: #fff; }
+    #ticketsTable th, #ticketsTable td { padding: 12px; border: 1px solid rgba(255, 255, 255, 0.15); text-align: center; }
+    #ticketsTable th { background-color: rgba(0, 123, 255, 0.8); }
+    #ticketsTable tr:nth-child(even) { background-color: rgba(15, 42, 69, 0.4); }
     
     .btn { border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; margin: 2px; transition: background-color 0.3s ease, opacity 0.3s ease; font-weight: bold;}
     .resolve-btn { background-color: #28a745; color: white; }
     .chat-btn { background-color: #ffc107; color: #000; }
-    
-    .report-btn { background-color: #17a2b8; color: white; padding: 10px 20px; font-size: 16px; margin-bottom: 15px; display: none; }
-    .pdf-btn { background-color: #6f42c1; color: white; padding: 10px 20px; font-size: 16px; margin-bottom: 15px; display: none; margin-left: 10px; }
-    .pdf-mensual-btn { background-color: #fd7e14; color: white; padding: 10px 20px; font-size: 16px; margin-bottom: 15px; margin-left: 10px; }
-    .proyecto-btn { background-color: #6f42c1; color: white; padding: 10px 20px; font-size: 16px; margin-bottom: 15px; margin-left: 10px; }
 
     .btn-disabled { background-color: #6c757d !important; color: #ccc !important; cursor: not-allowed !important; border: 1px solid #6c757d !important; opacity: 0.6; }
     .chat-btn-disabled { background-color: #adb5bd !important; border-color: #adb5bd !important; }
-    .chat-window { position: fixed; background: #0A1F33; border: 1px solid #007bff; border-radius: 10px; width: 300px; z-index: 99999; display: flex; flex-direction: column; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+    
+    .chat-window { position: fixed; background: rgba(10, 31, 51, 0.85); backdrop-filter: blur(10px); border: 1px solid #007bff; border-radius: 10px; width: 300px; z-index: 99999; display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
     .chat-header { background: #007bff; color: #fff; padding: 8px; border-radius: 10px 10px 0 0; font-size: 14px; display: flex; justify-content: space-between; align-items: center; cursor: grab; }
     .chat-messages { height: 180px; overflow-y: auto; padding: 8px; text-align: left; }
     .chat-input { display: flex; padding: 8px; }
     .chat-input input { flex: 1; padding: 6px; margin-right: 5px; border-radius: 3px; border: 1px solid #ccc; color: #000;}
     .chat-input button { padding: 6px 10px; border-radius: 3px; cursor: pointer;}
+    
     .pagination-controls { display: flex; justify-content: center; align-items: center; margin-top: 20px; color: white; }
     .pagination-controls button { background-color: #007bff; color: white; border: none; padding: 8px 12px; margin: 0 5px; border-radius: 5px; cursor: pointer; }
     .pagination-controls button:disabled { background-color: #555; cursor: not-allowed; }
-    .pagination-controls select { padding: 6px; margin: 0 5px; border-radius: 5px; background-color: #0F2A45; color: white; border: 1px solid #333; }
+    .pagination-controls select { padding: 6px; margin: 0 5px; border-radius: 5px; background-color: rgba(15, 42, 69, 0.7); color: white; border: 1px solid #333; }
+    
+    .filter-bar { background-color: rgba(15, 42, 69, 0.4); backdrop-filter: blur(8px); border: 1px solid rgba(30, 144, 255, 0.4); padding: 15px; border-radius: 5px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .filter-bar label { font-weight: bold; color: #1e90ff; }
+    .filter-bar input[type="date"] { padding: 8px; border-radius: 4px; border: 1px solid #ccc; background-color: #fff; color: #000; font-family: Arial; }
+    
+    #tablaBitacora { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: left; font-size: 13px; }
+    #tablaBitacora th, #tablaBitacora td { padding: 10px; border: 1px solid #444; }
+    #tablaBitacora th { background-color: #007bff; color: white; }
+    #tablaBitacora tr:nth-child(even) { background-color: #010D1A; }
+    
+    #btnReportes, #btnInformePdf { display: none; }
   </style>
 </head>
 
 <body>
 <div id="particles-js"></div>
-<div class="app-header">
-  <img src="images/Logo.png" alt="Logo de TI Tickets" class="logo">
-  <h1>Panel de Administraci&oacute;n</h1>
-  <div class="header-right">
+
+<!-- BOTÓN HAMBURGUESA FIJO (☰) -->
+<button class="hamburger-btn" onclick="toggleSidebar()" title="Mostrar / Ocultar Menú">☰</button>
+
+<!-- SIDEBAR IZQUIERDA TRANSLÚCIDA -->
+<div id="sidebar" class="sidebar">
+  <div class="sidebar-top">
+    <img src="images/Logo.png" alt="Logo de TI Tickets" class="sidebar-logo">
+    <div class="sidebar-title">Panel OTIC</div>
+    
+    <div class="sidebar-nav">
+      <button id="btnReportes" class="btn menu-btn" onclick="abrirReportes()"> Resumen del Equipo</button>
+      <button id="btnInformePdf" class="btn menu-btn" onclick="abrirModalPdf('semanal')"> Informe Semanal</button>
+      <button class="btn menu-btn" onclick="abrirModalPdf('mensual')"> Mi Informe Mensual</button>
+      <button class="btn menu-btn" onclick="abrirModalActividad()"> Registrar Proyecto</button>
+      <button class="btn menu-btn" onclick="abrirModalVerBitacora()"> Ver Bit&aacute;cora</button>
+      <button class="btn menu-btn" onclick="abrirModalManual()"> Ticket R&aacute;pido</button>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
       <span id="headerUserName" class="header-username"></span>
       <button class="logout-btn" onclick="logout()">Cerrar Sesi&oacute;n</button>
   </div>
 </div>
 
-<div class="container">
-  <button id="btnReportes" class="btn report-btn" onclick="abrirReportes()">Ver Resumen del Equipo</button>
-  <button id="btnInformePdf" class="btn pdf-btn" onclick="abrirModalPdf('semanal')">[PDF] Informe Semanal</button>
-  <button class="btn pdf-mensual-btn" onclick="abrirModalPdf('mensual')">[PDF] Mi Informe Mensual</button>
-  <br>
-  <button class="btn proyecto-btn" onclick="abrirModalActividad()">+ Registrar Proyecto / Operaci&oacute;n OTIC</button>
-  <button class="btn resolve-btn" style="padding: 10px 20px; font-size: 16px; margin-bottom: 15px;" onclick="abrirModalManual()">+ Registrar Ticket R&aacute;pido</button>
+<!-- CONTENIDO PRINCIPAL -->
+<div id="mainContent" class="main-content">
+  <div class="filter-bar">
+      <label>&#128197; Filtrar Tickets por Fecha:</label>
+      <span style="color: white;">Desde</span>
+      <input type="date" id="filtroDesde">
+      <span style="color: white;">Hasta</span>
+      <input type="date" id="filtroHasta">
+      <button class="btn" style="background-color: #1e90ff; color: white; padding: 8px 15px;" onclick="aplicarFiltro()">Buscar</button>
+      <button class="btn" style="background-color: #6c757d; color: white; padding: 8px 15px;" onclick="limpiarFiltro()">Limpiar B&uacute;squeda</button>
+  </div>
 
   <table id="ticketsTable">
     <thead>
@@ -80,6 +194,7 @@
   </div>
 </div>
 
+<!-- MODALES -->
 <div id="actividadModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
   <div style="background:#0A1F33; padding:25px; border-radius:10px; width:450px; text-align:center; border: 1px solid #6f42c1;">
     <h2 style="color: #6f42c1; margin-top:0;">Bit&aacute;cora de Proyectos OTIC</h2>
@@ -137,6 +252,33 @@
   </div>
 </div>
 
+<div id="verBitacoraModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#0A1F33; padding:25px; border-radius:10px; width:800px; max-height:80vh; overflow-y:auto; border: 1px solid #17a2b8;">
+    <h2 style="color: #17a2b8; margin-top:0; text-align:center;">Historial de Proyectos y Operaciones</h2>
+    <table id="tablaBitacora">
+      <thead>
+        <tr><th>Fecha</th><th>T&iacute;tulo de Actividad</th><th>T&eacute;cnico</th><th>Acci&oacute;n</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div style="text-align:center; margin-top: 20px;">
+        <button onclick="cerrarModalVerBitacora()" class="btn" style="background:#dc3545; color:white; padding: 8px 20px;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="editarActividadModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); z-index:10000; justify-content:center; align-items:center;">
+  <div style="background:#0A1F33; padding:25px; border-radius:10px; width:450px; text-align:center; border: 1px solid #ffc107;">
+    <h2 style="color: #ffc107; margin-top:0;">Editar Actividad</h2>
+    <input type="hidden" id="editActId">
+    <input type="text" id="editActTitulo" placeholder="T&iacute;tulo" style="padding:10px;width:90%;margin-bottom:10px; background:#fff; color:#000;">
+    <textarea id="editActAccion" rows="3" placeholder="¿Qu&eacute; se hizo?" style="padding:10px;width:90%;margin-bottom:10px; background:#fff; color:#000;"></textarea>
+    <textarea id="editActImpacto" rows="3" placeholder="Impacto / Beneficio" style="padding:10px;width:90%;margin-bottom:15px; background:#fff; color:#000;"></textarea>
+    <button onclick="guardarEdicionActividad()" class="btn" style="background:#28a745; color:white;">Guardar Cambios</button>
+    <button onclick="cerrarModalEditarActividad()" class="btn" style="background:#dc3545; color:white;">Cancelar</button>
+  </div>
+</div>
+
 <div id="pdfModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
   <div style="background:#0A1F33; padding:25px; border-radius:10px; width:600px; text-align:center; border: 1px solid #6f42c1;">
     <h2 id="pdfModalTitle" style="color: #6f42c1; margin-top:0;">Generador de Informes Ejecutivos</h2>
@@ -155,22 +297,20 @@
         <table style="width: 100%; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 20px;">
             <tr>
                 <td style="width: 30%; vertical-align: middle; text-align: left;">
-                    <img src="images/Logo.png" style="max-width: 140px; height: auto;">
+                    <img src="images/Logo-Negras.png" style="max-width: 140px; height: auto;">
                 </td>
                 <td style="width: 70%; text-align: right; vertical-align: middle;">
                     <h2 id="pdfHeaderTitle" style="margin: 0 0 5px 0; color: #0056b3; font-size: 15px; line-height: 1.3;"></h2>
                     <p id="pdfPeriodoLine" style="margin: 3px 0; color: #333; font-size: 11px;"></p>
-                    <p style="margin: 3px 0; color: #333; font-size: 11px;">Dpto: IT / Infraestructura</p>
+                    <p style="margin: 3px 0; color: #333; font-size: 11px;">Dpto: OTIC (Oficina de Tecnolog&iacute;as de la Informaci&oacute;n y Comunicaci&oacute;n)</p>
                 </td>
             </tr>
         </table>
         <div id="pdfDynamicContent" style="margin-bottom: 20px; text-align: justify;"></div>
         <h3 id="pdfTitleRecomendacion" style="color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; font-size: 14px;">Recomendaci&oacute;n Estrat&eacute;gica y Riesgos</h3>
         <div id="pdfOtrasActividades" style="margin-bottom: 40px; font-size: 12px; line-height: 1.6; text-align: justify; color: #000;"></div>
-        <div style="margin-top: 50px; text-align: center;">
-            <p style="color: #000; margin-bottom: 5px;">_________________________________________</p>
-            <p id="pdfFirmaNombre" style="font-weight: bold; margin: 0; color: #000; font-size: 13px;"></p>
-            <p id="pdfFirmaCargo" style="margin: 0; font-size: 11px; color: #555;">Coordinaci&oacute;n OTIC</p>
+        <div style="margin-top: 40px; text-align: right; border-top: 1px solid #ddd; padding-top: 10px;">
+            <p style="margin: 0; color: #555; font-size: 11px; font-style: italic;">Documento generado por: <strong id="pdfGeneradoPor" style="color: #000;"></strong></p>
         </div>
     </div>
 </div>
@@ -194,6 +334,18 @@ let totalPages = 1;
 let datosParaPDF = null;
 let tipoInformeActual = 'semanal';
 
+let filtroFechaDesde = '';
+let filtroFechaHasta = '';
+
+// FUNCIÓN PARA MOSTRAR / OCULTAR EL PANEL CON LAS ☰
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+    
+    sidebar.classList.toggle('collapsed');
+    mainContent.classList.toggle('expanded');
+}
+
 function logout() {
   localStorage.removeItem('token');
   localStorage.removeItem('userRol');
@@ -204,16 +356,36 @@ function logout() {
 function verificarRol() {
     const rol = (localStorage.getItem('userRol') || '').toLowerCase();
     if (rol === 'coordinador' || rol === 'admin' || rol === 'administrador') {
-        document.getElementById('btnReportes').style.display = 'inline-block';
-        document.getElementById('btnInformePdf').style.display = 'inline-block';
+        document.getElementById('btnReportes').style.display = 'block';
+        document.getElementById('btnInformePdf').style.display = 'block';
     }
 }
+
+window.aplicarFiltro = function() {
+    filtroFechaDesde = document.getElementById('filtroDesde').value;
+    filtroFechaHasta = document.getElementById('filtroHasta').value;
+    currentPage = 1; 
+    cargarTickets();
+};
+
+window.limpiarFiltro = function() {
+    document.getElementById('filtroDesde').value = '';
+    document.getElementById('filtroHasta').value = '';
+    filtroFechaDesde = '';
+    filtroFechaHasta = '';
+    currentPage = 1;
+    cargarTickets();
+};
 
 async function cargarTickets() {
   const token = localStorage.getItem('token');
   if (!token) { window.location.href = 'login.html'; return; }
   try {
-      const res = await fetch(`${API_URL_TICKETS}/list?page=${currentPage}&limit=${ticketsPerPage}`, { headers: { 'Authorization': 'Bearer ' + token } });
+      let url = `${API_URL_TICKETS}/list?page=${currentPage}&limit=${ticketsPerPage}`;
+      if (filtroFechaDesde) url += `&fechaInicio=${filtroFechaDesde}`;
+      if (filtroFechaHasta) url += `&fechaFin=${filtroFechaHasta}`;
+
+      const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
       const data = await res.json();
       allTicketsData = data.tickets || [];
       totalPages = data.totalPages || 1;
@@ -318,6 +490,87 @@ window.guardarActividad = async function() {
     } catch (error) { console.error(error); }
 };
 
+window.abrirModalVerBitacora = async function() {
+    document.getElementById('verBitacoraModal').style.display = 'flex';
+    const token = localStorage.getItem('token');
+    const currentUser = localStorage.getItem('userName');
+    
+    try {
+        const res = await fetch(`${API_URL}/actividades`, { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        
+        const tbody = document.querySelector('#tablaBitacora tbody');
+        tbody.innerHTML = '';
+        
+        data.forEach(act => {
+            const isOwner = act.tecnico === currentUser;
+            const row = tbody.insertRow();
+            let fechaLimpia = act.fecha_actividad ? new Date(act.fecha_actividad).toLocaleDateString('es-VE') : '-';
+            
+            row.insertCell().textContent = fechaLimpia;
+            row.insertCell().textContent = act.titulo_actividad;
+            row.insertCell().textContent = act.tecnico;
+            
+            const actionCell = row.insertCell();
+            
+            if(isOwner) {
+                const btn = document.createElement('button');
+                btn.className = 'btn';
+                btn.style.backgroundColor = '#ffc107';
+                btn.style.color = '#000';
+                btn.innerText = 'Editar';
+                btn.onclick = () => abrirModalEditarActividad(act.id, act.titulo_actividad, act.descripcion, act.recomendaciones_estrategicas);
+                actionCell.appendChild(btn);
+            } else {
+                actionCell.innerHTML = '<span style="color:#aaa; font-style:italic; font-size:11px;">Solo Lectura</span>';
+            }
+        });
+    } catch(e) { 
+        console.error("Error cargando bitácora:", e); 
+        alert("Error al cargar los registros de la bitácora.");
+    }
+};
+
+window.cerrarModalVerBitacora = function() { document.getElementById('verBitacoraModal').style.display = 'none'; };
+
+window.abrirModalEditarActividad = function(id, titulo, accion, impacto) {
+    document.getElementById('editActId').value = id;
+    document.getElementById('editActTitulo').value = titulo || '';
+    document.getElementById('editActAccion').value = accion || '';
+    document.getElementById('editActImpacto').value = impacto || '';
+    document.getElementById('editarActividadModal').style.display = 'flex';
+};
+
+window.cerrarModalEditarActividad = function() { document.getElementById('editarActividadModal').style.display = 'none'; };
+
+window.guardarEdicionActividad = async function() {
+    const id = document.getElementById('editActId').value;
+    const titulo = document.getElementById('editActTitulo').value.trim();
+    const accion = document.getElementById('editActAccion').value.trim();
+    const impacto = document.getElementById('editActImpacto').value.trim();
+    const tecnico = localStorage.getItem('userName');
+    const token = localStorage.getItem('token');
+    
+    if(!titulo || !accion) { alert("Título y Acción no pueden quedar vacíos."); return; }
+    
+    try {
+        const response = await fetch(`${API_URL}/actividad/${id}`, { 
+            method: 'PUT', 
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, 
+            body: JSON.stringify({ titulo, accion, impacto, tecnico }) 
+        });
+        const data = await response.json();
+        
+        if (response.ok) {
+            alert(data.message);
+            cerrarModalEditarActividad();
+            abrirModalVerBitacora(); 
+        } else {
+            alert(data.message); 
+        }
+    } catch(e) { console.error(e); }
+};
+
 window.abrirModalPdf = async function(tipo) {
     tipoInformeActual = tipo; 
     const token = localStorage.getItem('token');
@@ -336,22 +589,22 @@ window.generarYDescargarPDF = function() {
     if(!datosParaPDF) return;
     const headerTitle = document.getElementById('pdfHeaderTitle');
     const periodoLine = document.getElementById('pdfPeriodoLine');
-    document.getElementById('pdfFirmaNombre').innerText = datosParaPDF.nombre_tecnico;
     const dynamicContent = document.getElementById('pdfDynamicContent');
     let contentHTML = '';
     let numeroSeccion = 1;
 
+    const usuarioActual = localStorage.getItem('userName') || 'Usuario Desconocido';
+    document.getElementById('pdfGeneradoPor').innerText = usuarioActual;
+
     if (tipoInformeActual === 'mensual') {
         headerTitle.innerHTML = "INFORME MENSUAL DE INFRAESTRUCTURA, TELECOMUNICACIONES Y CIBERSEGURIDAD";
         periodoLine.innerHTML = `Especialista: <strong>${datosParaPDF.nombre_tecnico}</strong><br>Periodo: ${datosParaPDF.mes_texto}`;
-        document.getElementById('pdfFirmaCargo').innerText = 'Especialista de Soporte IT';
         contentHTML += `<h3 style="color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; font-size: 14px;">${numeroSeccion}. Gesti&oacute;n de Operaciones (Tickets)</h3>`;
         contentHTML += `<p style="font-size: 12px; color: #000; line-height: 1.6; margin-bottom: 20px;">Durante el presente periodo, el especialista ejecut&oacute; operaciones de soporte t&eacute;cnico resolviendo satisfactoriamente <strong>${datosParaPDF.tickets.length} requerimientos operativos</strong>, garantizando la continuidad de los servicios de la OTIC.</p>`;
         numeroSeccion++;
     } else {
         headerTitle.innerHTML = "INFORME SEMANAL DE INFRAESTRUCTURA, TELECOMUNICACIONES Y CIBERSEGURIDAD";
         periodoLine.innerHTML = `Periodo: ${datosParaPDF.fechaInicio} al ${datosParaPDF.fechaFin}`;
-        document.getElementById('pdfFirmaCargo').innerText = 'Coordinaci\u00F3n OTIC';
     }
 
     if(datosParaPDF.actividades && datosParaPDF.actividades.length > 0) {
@@ -365,26 +618,43 @@ window.generarYDescargarPDF = function() {
     }
 
     if (tipoInformeActual === 'semanal') {
-        contentHTML += `<h3 style="color: #333; font-size: 14px; margin-top: 25px; margin-bottom: 5px;">${numeroSeccion}. Soporte T&eacute;cnico y Mantenimiento a Usuarios</h3>`;
-        contentHTML += `<p style="font-size: 12px; color: #000; margin-bottom: 5px;">Se atendi&oacute; un volumen total de <strong>${datosParaPDF.tickets.length} incidencias</strong>, distribuidas en el equipo t&eacute;cnico de la siguiente manera para restablecer la operatividad institucional:</p>`;
-        contentHTML += `<ul style="font-size: 12px; color: #000;">`;
-        const agrupados = {};
+        contentHTML += `<h3 style="color: #333; font-size: 14px; margin-top: 20px; margin-bottom: 5px;">${numeroSeccion}. Soporte T&eacute;cnico (Detalle de Incidencias)</h3>`;
+        contentHTML += `<p style="font-size: 12px; color: #000; margin-bottom: 10px;">Se atendi&oacute; y resolvi&oacute; un total de <strong>${datosParaPDF.tickets.length} requerimientos</strong>. A continuaci&oacute;n el detalle operativo:</p>`;
+        contentHTML += `<ul style="font-size: 11px; color: #000; padding-left: 20px; text-align: left; line-height: 1.4; list-style-type: square;">`;
+        
         datosParaPDF.tickets.forEach(t => {
-            const tec = t.atendido_por || 'No Asignado';
-            agrupados[tec] = (agrupados[tec] || 0) + 1;
+            const reportador = t.nombre || 'No especificado';
+            const centro = t.centro || 'No especificado';
+            const tecnico = t.atendido_por || 'No Asignado';
+            const solucion = t.solucion || 'Atenci&oacute;n en sitio';
+            
+            contentHTML += `<li style="margin-bottom: 12px;">`;
+            contentHTML += `<strong>Reporta:</strong> ${reportador} (${centro})<br>`;
+            contentHTML += `<strong>T&eacute;c. Asignado:</strong> ${tecnico}<br>`;
+            contentHTML += `<span style="color: #444;"><strong>Falla:</strong> ${t.falla}</span><br>`;
+            contentHTML += `<span style="color: #111;"><strong>Soluci&oacute;n:</strong> ${solucion}</span>`;
+            contentHTML += `</li>`;
         });
-        for(const [tec, cant] of Object.entries(agrupados)) { contentHTML += `<li><strong>${tec}:</strong> ${cant} requerimientos atendidos.</li>`; }
+        
         contentHTML += `</ul>`;
         numeroSeccion++;
     }
 
     dynamicContent.innerHTML = contentHTML;
-    document.getElementById('pdfTitleRecomendacion').innerHTML = `${numeroSeccion}. Recomendaci&oacute;n Estrat&eacute;gica y Pr&oacute;ximos Pasos`;
 
     let recomendaciones = document.getElementById('textoOtrasActividades').value.trim();
-    if (!recomendaciones) { recomendaciones = "El departamento oper&oacute; bajo par&aacute;metros estables sin riesgos críticos identificados para este periodo."; } 
-    else { recomendaciones = recomendaciones.replace(/\n/g, '<br>'); }
-    document.getElementById('pdfOtrasActividades').innerHTML = recomendaciones;
+    const tituloRecomendacion = document.getElementById('pdfTitleRecomendacion');
+    const contenidoRecomendacion = document.getElementById('pdfOtrasActividades');
+
+    if (!recomendaciones) {
+        tituloRecomendacion.style.display = 'none';
+        contenidoRecomendacion.style.display = 'none';
+    } else {
+        tituloRecomendacion.style.display = 'block';
+        contenidoRecomendacion.style.display = 'block';
+        tituloRecomendacion.innerHTML = `${numeroSeccion}. Recomendaci&oacute;n Estrat&eacute;gica y Pr&oacute;ximos Pasos`;
+        contenidoRecomendacion.innerHTML = recomendaciones.replace(/\n/g, '<br>');
+    }
 
     const wrapper = document.getElementById('pdfWrapper');
     wrapper.style.display = 'block';
@@ -396,16 +666,8 @@ window.generarYDescargarPDF = function() {
     html2pdf().set(opciones).from(elementoParaImprimir).save().then(() => { wrapper.style.display = 'none'; cerrarModalPdf(); });
 };
 
-
-/* =========================================
-   SISTEMA DE CHAT BLINDADO DEL LADO DEL ADMIN
-   ========================================= */
-
 socket.on("nuevo_ticket", (data) => { 
-    // MAGIA: El Admin se une a la sala inmediatamente sin esperar a que cargue la tabla
-    if (data && data.id_ticket) {
-        socket.emit('unirse_ticket', data.id_ticket);
-    }
+    if (data && data.id_ticket) { socket.emit('unirse_ticket', data.id_ticket); }
     if (currentPage === 1) cargarTickets(); else { currentPage = 1; cargarTickets(); } 
 });
 
@@ -414,33 +676,22 @@ socket.on("ticket_resuelto", () => { cargarTickets(); });
 socket.on("mensaje_chat", async (data) => {
   try {
       let miNombre = localStorage.getItem('userName') || 'Administrador';
-      
-      // EXPLICACION DEL ERROR ARREGLADO:
-      // Si usas tu propio nombre para probar ("Kenmerry Navarro"), el panel creía que te respondías a ti mismo
-      // Ahora usamos "fromAdmin" para saber con exactitud si el mensaje salió del panel de técnicos.
       if (data.fromAdmin && data.remitente === miNombre) return;
 
-      // Si la ventana no existe, la abre.
       if (!chatVentanas[data.ticket]) {
         let nombreUsuarioParaChat = data.remitente;
         const relevantTicket = allTicketsData.find(t => String(t.id_ticket) === String(data.ticket));
-        if (relevantTicket && relevantTicket.nombre) {
-            nombreUsuarioParaChat = relevantTicket.nombre;
-        }
+        if (relevantTicket && relevantTicket.nombre) { nombreUsuarioParaChat = relevantTicket.nombre; }
         abrirChat(data.ticket, nombreUsuarioParaChat);
       } else { 
-        // Si existe pero está oculta, la muestra.
         chatVentanas[data.ticket].style.display = 'flex'; 
       }
       
-      // Diferenciar visualmente Técnico vs Usuario
       let colorUser = data.fromAdmin ? '#ffc107' : '#1e90ff';
       let iconoUser = data.fromAdmin ? '&#128187;' : '&#128100;';
 
       mostrarMensajeChat(data.ticket, `<span style="color:${colorUser};">${iconoUser} ${data.remitente}:</span> <span style="color:#ccc;">${data.mensaje}</span>`);
-  } catch (e) {
-      console.error("Error al procesar mensaje:", e);
-  }
+  } catch (e) { console.error("Error al procesar mensaje:", e); }
 });
 
 function abrirChat(ticketId, nombreUsuario) {
@@ -449,7 +700,6 @@ function abrirChat(ticketId, nombreUsuario) {
   const currentOpenChats = Object.keys(chatVentanas).filter(id => chatVentanas[id] && chatVentanas[id].style.display !== 'none').length;
   div.style.bottom = `${30 + (currentOpenChats * 240)}px`; div.style.right = '20px';
   
-  // Se añade el evento onkeydown para la tecla ENTER
   div.innerHTML = `
     <div class="chat-header">
         <span>&#128172; ${nombreUsuario} | Tck #${ticketId}</span>
@@ -464,29 +714,20 @@ function abrirChat(ticketId, nombreUsuario) {
   document.body.appendChild(div); chatVentanas[ticketId] = div; div.style.display = 'flex';
 }
 
-function cerrarChatAdmin(ticketId) { 
-    if (chatVentanas[ticketId]) { document.body.removeChild(chatVentanas[ticketId]); delete chatVentanas[ticketId]; } 
-}
+function cerrarChatAdmin(ticketId) { if (chatVentanas[ticketId]) { document.body.removeChild(chatVentanas[ticketId]); delete chatVentanas[ticketId]; } }
 
 function mostrarMensajeChat(ticketId, textoHTML) { 
     const msgDiv = document.getElementById(`chatMessages_${ticketId}`); 
     if (msgDiv) { 
-        const msg = document.createElement('div'); 
-        msg.style.marginBottom = "6px";
-        msg.style.lineHeight = "1.4";
-        msg.innerHTML = textoHTML; 
-        msgDiv.appendChild(msg); 
-        msgDiv.scrollTop = msgDiv.scrollHeight; 
+        const msg = document.createElement('div'); msg.style.marginBottom = "6px"; msg.style.lineHeight = "1.4"; msg.innerHTML = textoHTML; 
+        msgDiv.appendChild(msg); msgDiv.scrollTop = msgDiv.scrollHeight; 
     } 
 }
 
 function enviarMensaje(ticketId) { 
-    const input = document.getElementById(`chatInput_${ticketId}`); 
-    const mensaje = input.value.trim(); 
+    const input = document.getElementById(`chatInput_${ticketId}`); const mensaje = input.value.trim(); 
     if (!mensaje) return; 
     let miNombre = localStorage.getItem('userName') || 'Administrador';
-    
-    // Bandera "fromAdmin" para que los demás sepan que es respuesta oficial del técnico
     socket.emit("mensaje_chat", { ticket: ticketId, remitente: miNombre, mensaje: mensaje, fromAdmin: true }); 
     mostrarMensajeChat(ticketId, `<span style="color:#28a745;">&#128187; T&uacute;:</span> <span style="color:#fff;">${mensaje}</span>`); 
     input.value = ''; 
@@ -512,6 +753,7 @@ window.guardarTicketManual = async function() {
         if (response.ok) { const data = await response.json(); socket.emit("nuevo_ticket", data); cerrarModalManual(); }
     } catch (error) { console.error(error); }
 };
+
 window.abrirReportes = async function() {
     document.getElementById('reportesModal').style.display = 'flex';
     const token = localStorage.getItem('token');
@@ -525,6 +767,7 @@ window.abrirReportes = async function() {
         html += '</ul>'; document.getElementById('reporteContenido').innerHTML = html;
     } catch (err) { document.getElementById('reporteContenido').innerHTML = `<span style="color:red;">${err.message}</span>`; }
 };
+
 window.cerrarReportes = function() { document.getElementById('reportesModal').style.display = 'none'; };
 </script>
 </body>

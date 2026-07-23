@@ -6,7 +6,6 @@ import ticketRoutes from './routes/tickets.js';
 import adminRoutes from './routes/admin.js';
 import { Server } from 'socket.io';
 import http from 'http';
-import pkg from 'bcv-divisas'; // ¡MANTEN ESTA LÍNEA AL PRINCIPIO!
 
 console.log("[DEBUG-ULTIMA-PRUEBA] Este tickets.js SÍ se está ejecutando!"); // <-- Esta línea ya estaba
 
@@ -26,20 +25,20 @@ app.use('/api/admin', adminRoutes);
 // ****************************************************
 // RUTA PARA OBTENER EL PRECIO DEL DÓLAR BCV
 // ****************************************************
-app.get('/api/dolar-bcv', async (req, res) => {
-  try {
+// app.get('/api/dolar-bcv', async (req, res) => {
+//  try {
     // CAMBIO AQUI: Llama a la función a través de la propiedad '.default'
-    const data = await pkg.bcvDolar(); // ¡AQUÍ ESTÁ LA CORRECCIÓN CLAVE!
-    console.log("Backend: Esto es lo que devuelve la librería bcv-divisas:", data);
+//    const data = await pkg.bcvDolar(); // ¡AQUÍ ESTÁ LA CORRECCIÓN CLAVE!
+//    console.log("Backend: Esto es lo que devuelve la librería bcv-divisas:", data);
 
     // La librería retorna un JSON con _dolar, _euro, etc.
     // Enviamos solo el valor del dólar BCV
-    res.json({ dolarBCV: data._dolar });
-  } catch (error) {
-    console.error("Error al obtener el precio del dólar del BCV:", error);
-    res.status(500).json({ error: "No se pudo obtener el precio del dólar del BCV." });
-  }
-});
+//    res.json({ dolarBCV: data._dolar });
+//  } catch (error) {
+//    console.error("Error al obtener el precio del dólar del BCV:", error);
+//    res.status(500).json({ error: "No se pudo obtener el precio del dólar del BCV." });
+//  }
+//});
 
 // Crear servidor HTTP manualmente (no se modifica)
 const server = http.createServer(app);

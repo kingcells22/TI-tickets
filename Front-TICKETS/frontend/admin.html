@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin | TI Tickets</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div class="container">
+  <h1>?? Panel Administrador</h1>
+
+  <div class="card">
+    <h2>Iniciar sesion</h2>
+
+    <form onsubmit="event.preventDefault(); loginAdmin();">
+      <input type="text" id="usuario" placeholder="Usuario">
+      <input type="password" id="password" placeholder="Contrasena">
+      <button type="submit" class="btn btn-admin">Ingresar</button>
+      <p id="errorMsg" class="error"></p>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script src="js/particles-config.js"></script>
+<script src="config.js"></script>
+
+<script>
+  function loginAdmin() {
+    const usuario = document.getElementById("usuario").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario, password })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.token) {
+        // CAMBIO CLAVE AQUÍ: Guardar el rol y el nombre
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("userRol", data.rol);
+        localStorage.setItem("userName", data.nombre);
+        window.location.href = "panel-admin.html";
+      } else {
+        document.getElementById("errorMsg").innerText = "Credenciales incorrectas.";
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      document.getElementById("errorMsg").innerText = "Error en la conexion.";
+    });
+  }
+</script>
+
+</body>
+</html>

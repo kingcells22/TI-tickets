@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel OTIC | TI Tickets v2</title>
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+
+  <button id="hamburgerBtn" class="hamburger-btn" title="Mostrar / Ocultar menú">&#9776;</button>
+
+  <div class="app-shell page-layer">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <img src="images/Logo.png" alt="Logo OTIC" class="sidebar-logo">
+        <div class="sidebar-title">Panel OTIC v2</div>
+
+        <nav class="sidebar-nav">
+          <div class="sidebar-section-label">Operación</div>
+          <button class="nav-btn active" data-view="tickets">&#128203; Tickets</button>
+          <button class="nav-btn" id="btnOpenManual">&#10133; Ticket Rápido</button>
+          <button class="nav-btn" data-view="bitacora">&#128221; Bitácora OTIC</button>
+          <button class="nav-btn" id="btnMyMonthly">&#128196; Mi Informe Mensual</button>
+
+          <div id="adminNavGroup" class="hidden">
+            <div class="sidebar-section-label">Administración Mayor</div>
+            <button class="nav-btn" data-view="metrics">&#127968; Resumen y Estadísticas</button>
+            <button class="nav-btn" data-view="users">&#128101; Gestión de Técnicos</button>
+            <button class="nav-btn" data-view="sessions">&#128994; Sesiones Activas</button>
+            <button class="nav-btn" data-view="audit">&#128737; Auditoría</button>
+            <button class="nav-btn" id="btnWeeklyReport">&#128200; Informe Semanal Ejecutivo</button>
+            <button class="nav-btn" id="btnSimTech">&#128736; Vista de Técnico (Simulación)</button>
+            <a class="nav-btn" style="display:block;text-decoration:none;" href="usuario.html?preview=1">&#128065; Vista de Usuario (Simulación)</a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div id="headerUserName">Cargando...</div>
+          <span id="headerRoleTag" class="role-tag">TÉCNICO</span>
+        </div>
+        <button id="btnChangeMyPw" class="btn btn-ghost btn-sm">Cambiar mi clave</button>
+        <button id="logoutBtn" class="btn btn-danger btn-sm">Cerrar Sesión</button>
+      </div>
+    </aside>
+
+    <main id="mainContent" class="main-content">
+      <div id="techPreviewBanner" class="tech-preview-banner hidden">
+        <span>&#128736; <strong>MODO VISTA PREVIA TÉCNICO</strong> — Estás viendo exactamente el menú y dashboard operativo que ven los técnicos OTIC.</span>
+        <button id="btnExitSimTech" class="btn btn-primary btn-sm">Volver a Administrador Mayor</button>
+      </div>
+
+      <!-- VISTA TICKETS -->
+      <section id="view-tickets" class="view-section active">
+        <div class="page-header">
+          <h1>Gestión de Tickets</h1>
+          <button id="btnRefreshTickets" class="btn btn-primary btn-sm">&#8635; Actualizar</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="f-item"><label for="fDesde">Desde</label><input type="date" id="fDesde"></div>
+          <div class="f-item"><label for="fHasta">Hasta</label><input type="date" id="fHasta"></div>
+          <div class="f-item">
+            <label for="fStatus">Estado</label>
+            <select id="fStatus">
+              <option value="">Todos</option>
+              <option value="Por Atender">Por Atender</option>
+              <option value="En proceso">En proceso</option>
+              <option value="Resuelto">Resuelto</option>
+            </select>
+          </div>
+          <div class="f-item">
+            <label for="fCategoria">Categoría</label>
+            <select id="fCategoria">
+              <option value="">Todas</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Red / Internet">Red / Internet</option>
+              <option value="Impresora">Impresora</option>
+              <option value="Telefonía">Telefonía</option>
+              <option value="Correo / Cuenta">Correo / Cuenta</option>
+              <option value="Periféricos">Periféricos</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="f-item"><label for="fBuscar">Buscar</label><input type="text" id="fBuscar" placeholder="Nombre, centro, oficina, falla"></div>
+          <button id="btnApplyFilter" class="btn btn-primary btn-sm">Buscar</button>
+          <button id="btnClearFilter" class="btn btn-secondary btn-sm">Limpiar</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Usuario / Cargo</th>
+                <th>Centro / Ofic.</th>
+                <th>Categoría</th>
+                <th>Falla</th>
+                <th>Estado</th>
+                <th>Atendido Por</th>
+                <th>Solución</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <button id="prevPageBtn" class="btn btn-primary btn-sm">Anterior</button>
+          <span id="pageInfo">Página 1 de 1</span>
+          <button id="nextPageBtn" class="btn btn-primary btn-sm">Siguiente</button>
+        </div>
+      </section>
+
+      <!-- VISTA BITÁCORA -->
+      <section id="view-bitacora" class="view-section">
+        <div class="page-header">
+          <h1>Bitácora de Proyectos y Operaciones OTIC</h1>
+          <button id="btnNewAct" class="btn btn-purple btn-sm">+ Registrar Proyecto</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Título</th>
+                <th>Acción / Impacto</th>
+                <th>Responsable</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="bitacoraTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISTA MÉTRICAS (ADMIN MAYOR — VISTA PRINCIPAL) -->
+      <section id="view-metrics" class="view-section">
+        <div class="page-header">
+          <h1>Resumen Ejecutivo y Estadísticas</h1>
+          <div class="period-tabs">
+            <button class="btn btn-ghost btn-sm" data-period="diario">Diario</button>
+            <button class="btn btn-ghost btn-sm" data-period="semanal">Semanal</button>
+            <button class="btn btn-primary btn-sm" data-period="mensual">Mensual</button>
+            <button class="btn btn-ghost btn-sm" data-period="anual">Anual</button>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="btn btn-primary btn-sm" id="qaTickets">&#128203; Ir a Tickets</button>
+          <button class="btn btn-success btn-sm" id="qaUsers">&#128101; Gestión de Técnicos</button>
+          <button class="btn btn-warning btn-sm" id="qaSimTech">&#128736; Ver como Técnico</button>
+          <a class="btn btn-info btn-sm" href="usuario.html?preview=1">&#128065; Ver como Usuario</a>
+        </div>
+
+        <div id="kpiGrid" class="kpi-grid"></div>
+
+        <div class="donut-grid">
+          <div class="panel-box"><h3>Estado de Tickets</h3><div id="donutStatus"></div></div>
+          <div class="panel-box"><h3>Tickets Resueltos por Técnico</h3><div id="donutTech"></div></div>
+          <div class="panel-box"><h3>Centros / Departamentos Reportados</h3><div id="donutCenters"></div></div>
+          <div class="panel-box"><h3>Incidencias por Categoría</h3><div id="donutCats"></div></div>
+        </div>
+
+        <div id="drilldownBox" class="drilldown-box hidden">
+          <div class="drilldown-head">
+            <strong id="drilldownTitle" style="color:#1e90ff;">Detalle seleccionado</strong>
+            <button id="btnCloseDrilldown" class="btn btn-secondary btn-sm">Cerrar detalle</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>ID</th><th>Fecha</th><th>Usuario</th><th>Centro</th><th>Categoría</th><th>Estado</th><th>Técnico</th><th>Falla</th></tr>
+              </thead>
+              <tbody id="drilldownTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-box" style="margin-top:16px;">
+          <h3>Tendencia últimos 14 días (Creados vs Resueltos)</h3>
+          <div id="trendChart" class="trend-chart-wrap"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="panel-box"><h3>Reincidencia por Oficina</h3><div id="topOficina"></div></div>
+          <div class="panel-box"><h3>Reincidencia por Usuario</h3><div id="topUsuario"></div></div>
+        </div>
+      </section>
+
+      <!-- VISTA GESTIÓN DE TÉCNICOS (ADMIN MAYOR) -->
+      <section id="view-users" class="view-section">
+        <div class="page-header">
+          <h1>Gestión de Técnicos y Accesos</h1>
+          <button id="btnNewUser" class="btn btn-success btn-sm">+ Agregar Técnico / Admin</button>
+        </div>
+        <div id="usersKpiGrid" class="kpi-grid" style="margin-bottom:14px;"></div>
+        <div class="security-note" style="margin-bottom:14px;">
+          &#128161; <strong>Vinculación Telegram:</strong> Cada técnico (incluyéndote a ti) envía <code>/id</code> en privado a <strong>@Ticketsoticbot</strong>. Luego pulsa <strong>Editar</strong> y pega ese número en <strong>Telegram Chat / User ID</strong> para que pueda tomar tickets y chatear desde el grupo.
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Nombre Completo</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>En Línea</th>
+                <th>Telegram Chat ID</th>
+                <th>Tickets Resueltos</th>
+                <th>Último Login</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISTA SESIONES ACTIVAS (ADMIN MAYOR) -->
+      <section id="view-sessions" class="view-section">
+        <div class="page-header">
+          <h1>Sesiones Activas en Tiempo Real</h1>
+          <button id="btnRefreshSessions" class="btn btn-primary btn-sm">&#8635; Actualizar</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Rol</th>
+                <th>Inicio de Sesión</th>
+                <th>Última Actividad</th>
+                <th>Expira</th>
+                <th>IP</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISTA AUDITORÍA (ADMIN MAYOR) -->
+      <section id="view-audit" class="view-section">
+        <div class="page-header">
+          <h1>Registro de Auditoría</h1>
+          <button id="btnRefreshAudit" class="btn btn-primary btn-sm">&#8635; Actualizar</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Acción</th>
+                <th>Descripción</th>
+              </tr>
+            </thead>
+            <tbody id="auditTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: RESOLVER / ACTUALIZAR TICKET -->
+  <div id="resolveModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="resolveModalTitle">Actualizar Ticket</h2>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="resStatus">Estado</label>
+        <select id="resStatus">
+          <option value="Por Atender">Por Atender</option>
+          <option value="En proceso">En proceso</option>
+          <option value="Resuelto">Resuelto</option>
+        </select>
+      </div>
+      <div id="resAssignWrap" class="field hidden" style="margin-bottom:10px;">
+        <label for="resAssignTo">Asignar a (solo Admin)</label>
+        <select id="resAssignTo"></select>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="resSolucion">Solución aplicada (obligatoria para Resuelto)</label>
+        <textarea id="resSolucion" rows="4" maxlength="2000"></textarea>
+      </div>
+      <div class="btn-row">
+        <button id="btnSaveResolve" class="btn btn-success">Guardar</button>
+        <button class="btn btn-danger" data-close="resolveModal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TICKET RÁPIDO MANUAL -->
+  <div id="manualModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Registro Rápido de Ticket</h2>
+      <div class="form-grid">
+        <div class="field"><label for="mNombre">Nombre y Apellido *</label><input type="text" id="mNombre" maxlength="120"></div>
+        <div class="field"><label for="mOficina">Oficina</label><input type="text" id="mOficina" maxlength="60"></div>
+        <div class="field">
+          <label for="mCentro">Centro / Departamento</label>
+          <select id="mCentro">
+            <option value="CIES">CIES</option>
+            <option value="CTM">CTM</option>
+            <option value="CIMECDI (MECANICA)">CIMECDI (MECANICA)</option>
+            <option value="CSICE">CSICE</option>
+            <option value="ADMINISTRACION">ADMINISTRACION</option>
+            <option value="PLANIFICACION Y PRESUPUESTO">PLANIFICACION Y PRESUPUESTO</option>
+            <option value="CONTABILIDAD">CONTABILIDAD</option>
+            <option value="COMUNICACIONES">COMUNICACIONES</option>
+            <option value="DESPACHO">DESPACHO</option>
+            <option value="PRESIDENCIA">PRESIDENCIA</option>
+          </select>
+        </div>
+        <div class="field"><label for="mCargo">Cargo</label><input type="text" id="mCargo" maxlength="120"></div>
+        <div class="field">
+          <label for="mCategoria">Categoría</label>
+          <select id="mCategoria">
+            <option value="Hardware">Hardware</option>
+            <option value="Software">Software</option>
+            <option value="Red / Internet">Red / Internet</option>
+            <option value="Impresora">Impresora</option>
+            <option value="Telefonía">Telefonía</option>
+            <option value="Correo / Cuenta">Correo / Cuenta</option>
+            <option value="Periféricos">Periféricos</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mStatus">Estado</label>
+          <select id="mStatus">
+            <option value="Resuelto">Resuelto (cerrar)</option>
+            <option value="En proceso">En proceso</option>
+          </select>
+        </div>
+        <div class="field full"><label for="mFalla">Falla *</label><textarea id="mFalla" rows="2" maxlength="2000"></textarea></div>
+        <div class="field full"><label for="mSolucion">Solución aplicada</label><textarea id="mSolucion" rows="3" maxlength="2000"></textarea></div>
+      </div>
+      <div class="btn-row">
+        <button id="btnSaveManual" class="btn btn-success">Registrar</button>
+        <button class="btn btn-danger" data-close="manualModal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADJUNTO -->
+  <div id="imgModal" class="modal-backdrop">
+    <div class="modal-card wide" style="text-align:center;">
+      <h2 id="imgModalTitle">Captura Adjunta</h2>
+      <img id="imgModalEl" style="max-width:100%;max-height:70vh;border-radius:8px;background:#000;" alt="Captura del ticket">
+      <div class="btn-row">
+        <button class="btn btn-danger" data-close="imgModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTORIAL MENSAJES TELEGRAM -->
+  <div id="msgModal" class="modal-backdrop">
+    <div class="modal-card wide">
+      <h2 id="msgModalTitle">Historial de Telegram</h2>
+      <div id="msgList" class="msg-list"></div>
+      <div class="btn-row">
+        <a id="msgTopicLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-telegram hidden">Abrir tema en Telegram</a>
+        <button class="btn btn-danger" data-close="msgModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BITÁCORA -->
+  <div id="actModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="actModalTitle">Registrar Actividad</h2>
+      <div class="field" style="margin-bottom:10px;"><label for="actTitulo">Título *</label><input type="text" id="actTitulo" maxlength="200"></div>
+      <div class="field" style="margin-bottom:10px;"><label for="actAccion">¿Qué se hizo? *</label><textarea id="actAccion" rows="3" maxlength="3000"></textarea></div>
+      <div class="field" style="margin-bottom:10px;"><label for="actImpacto">Impacto / Beneficio</label><textarea id="actImpacto" rows="3" maxlength="2000"></textarea></div>
+      <div class="btn-row">
+        <button id="btnSaveAct" class="btn btn-purple">Guardar</button>
+        <button class="btn btn-danger" data-close="actModal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREAR / EDITAR USUARIO (ADMIN) -->
+  <div id="userModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="userModalTitle">Nuevo Usuario</h2>
+      <div class="field" id="uUsuarioWrap" style="margin-bottom:10px;">
+        <label for="uUsuario">Usuario (minúsculas, sin espacios) *</label>
+        <input type="text" id="uUsuario" maxlength="40" placeholder="Ej: adominguez">
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="uNombre">Nombre Completo *</label>
+        <input type="text" id="uNombre" maxlength="120" placeholder="Ej: Anthony Dominguez">
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="uRol">Rol *</label>
+        <select id="uRol">
+          <option value="tecnico">Técnico</option>
+          <option value="admin">Administrador Mayor</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="uTgId">Telegram Chat / User ID del técnico</label>
+        <input type="number" id="uTgId" placeholder="Ej: 1292808439 (envía /id a @Ticketsoticbot)">
+        <div class="hint">Necesario para que el bot autorice al técnico a tomar tickets, responder a usuarios y usar /resolver en el grupo.</div>
+      </div>
+      <div class="btn-row">
+        <button id="btnSaveUser" class="btn btn-success">Guardar</button>
+        <button class="btn btn-danger" data-close="userModal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLAVE TEMPORAL ÚNICA -->
+  <div id="tempPassModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Clave Temporal Generada</h2>
+      <p class="subtitle">Entrégala en privado al usuario. <strong>No volverá a mostrarse.</strong> Al ingresar, el sistema le exigirá crear su clave personal.</p>
+      <div id="tempPassUser" style="text-align:center;color:#bfe0ff;font-weight:600;"></div>
+      <div id="tempPassValue" class="temp-pass-box"></div>
+      <div class="btn-row">
+        <button id="btnCopyTempPass" class="btn btn-warning">Copiar Clave</button>
+        <button class="btn btn-primary" data-close="tempPassModal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR INFORME -->
+  <div id="reportModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="reportModalTitle">Generar Informe</h2>
+      <div id="reportRangeWrap" class="form-grid hidden" style="margin-bottom:10px;">
+        <div class="field"><label for="repDesde">Desde</label><input type="date" id="repDesde"></div>
+        <div class="field"><label for="repHasta">Hasta</label><input type="date" id="repHasta"></div>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="repRecom">Recomendación Estratégica / Próximos Pasos (opcional)</label>
+        <textarea id="repRecom" rows="4" maxlength="2000"></textarea>
+      </div>
+      <div class="hint">Se abrirá la vista de impresión limpia del navegador; elige <strong>Guardar como PDF</strong> para descargar un PDF nítido y sin dependencias externas.</div>
+      <div class="btn-row">
+        <button id="btnPrintReport" class="btn btn-purple">Preparar e Imprimir / PDF</button>
+        <button class="btn btn-danger" data-close="reportModal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CAMBIAR MI CLAVE -->
+  <div id="myPwModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Cambiar Mi Contraseña</h2>
+      <div class="field" style="margin-bottom:10px;"><label for="myCurPw">Contraseña Actual</label><input type="password" id="myCurPw"></div>
+      <div class="field" style="margin-bottom:10px;"><label for="myNewPw">Nueva Contraseña</label><input type="password" id="myNewPw"></div>
+      <div class="field" style="margin-bottom:10px;"><label for="myConfPw">Confirmar Nueva Contraseña</label><input type="password" id="myConfPw"></div>
+      <div class="hint">Mínimo 10 caracteres, con mayúscula, minúscula, número y carácter especial (. * / - +).</div>
+      <div class="btn-row">
+        <button id="btnSaveMyPw" class="btn btn-success">Actualizar</button>
+        <button class="btn btn-danger" data-close="myPwModal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOJA LIMPIA SOLO PARA IMPRESIÓN / PDF -->
+  <div id="printSheet"></div>
+  <div id="chartTooltip" class="chart-tooltip"></div>
+
+  <script src="js/particles.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/panel.js"></script>
+</body>
+</html>

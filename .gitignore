@@ -1,0 +1,31 @@
+# Dependencias Node legacy
+node_modules/
+**/node_modules/
+
+# Secretos y entorno local (NUNCA subir)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Backups, bases de datos y archivos subidos
+*.backup
+*.dump
+*.sql.gz
+Backup_db/
+pgdata/
+uploads/
+
+# Binarios / compilados
+*.exe
+*.test
+*.out
+ti-tickets-server
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

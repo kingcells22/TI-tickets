@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión | TI Tickets OTIC</title>
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+
+  <main class="page-layer center-screen">
+    <h1 class="hero-title">Acceso del Equipo OTIC</h1>
+
+    <section id="loginCard" class="glass-card">
+      <h2>Iniciar Sesión</h2>
+      <form id="loginForm" novalidate>
+        <div class="field" style="text-align:left;margin-bottom:12px;">
+          <label for="usuario">Usuario</label>
+          <input type="text" id="usuario" autocomplete="username" placeholder="Ej: adominguez" required>
+        </div>
+        <div class="field" style="text-align:left;margin-bottom:12px;">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" autocomplete="current-password" placeholder="Contraseña" required>
+        </div>
+        <div class="btn-row">
+          <button type="submit" id="loginBtn" class="btn btn-dark btn-lg">Ingresar</button>
+          <a href="index.html" class="btn btn-ghost btn-lg">Volver</a>
+        </div>
+        <div id="loginError" class="error-text"></div>
+      </form>
+    </section>
+
+    <section id="changePwCard" class="glass-card hidden">
+      <h2>Cambio Obligatorio de Contraseña</h2>
+      <p class="subtitle">Por seguridad, tu clave temporal es de un solo uso. Define tu contraseña personal para acceder al sistema.</p>
+      <form id="changePwForm" novalidate>
+        <div class="field" style="text-align:left;margin-bottom:12px;">
+          <label for="newPw">Nueva Contraseña</label>
+          <input type="password" id="newPw" autocomplete="new-password" required>
+        </div>
+        <div class="field" style="text-align:left;margin-bottom:10px;">
+          <label for="confirmPw">Confirmar Nueva Contraseña</label>
+          <input type="password" id="confirmPw" autocomplete="new-password" required>
+        </div>
+        <ul id="pwRulesList" class="pw-rules">
+          <li id="rLen">Mínimo 10 caracteres</li>
+          <li id="rUpper">Al menos una mayúscula (A-Z)</li>
+          <li id="rLower">Al menos una minúscula (a-z)</li>
+          <li id="rDigit">Al menos un número (0-9)</li>
+          <li id="rSpecial">Al menos un carácter especial (. * / - +)</li>
+          <li id="rCharset">Solo caracteres permitidos</li>
+        </ul>
+        <div class="btn-row">
+          <button type="submit" id="savePwBtn" class="btn btn-success btn-lg">Guardar y Entrar</button>
+          <button type="button" id="cancelPwBtn" class="btn btn-ghost">Salir</button>
+        </div>
+        <div id="pwError" class="error-text"></div>
+      </form>
+    </section>
+  </main>
+
+  <div class="fixed-logo">
+    <img src="images/Logo.png" alt="Logo OTIC">
+  </div>
+
+  <script src="js/particles.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

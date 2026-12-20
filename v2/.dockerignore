@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+uploads/
+backups/
+*.backup
+*.md
+scripts/
+*.exe

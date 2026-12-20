@@ -1,0 +1,24 @@
+# Secretos y entorno local
+.env
+.env.*
+!.env.example
+
+# Datos y archivos generados
+uploads/
+*.backup
+*.sql.gz
+pgdata/
+
+# Binarios y caché Go
+/bin/
+/ti-tickets-server
+*.exe
+*.test
+*.out
+coverage.txt
+
+# SO / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
